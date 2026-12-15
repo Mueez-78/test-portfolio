@@ -68,6 +68,30 @@
     window.__finish = finish;
   }
 
+  /* colour theme: Developer Mode (default) or Cyber Mode. Only the data-theme
+     attribute changes; every colour comes from the tokens in css/style.css. */
+  var tbtns = $$('[data-theme-toggle]');
+  var paint = function () {
+    var cyber = root.getAttribute('data-theme') === 'cyber';
+    tbtns.forEach(function (b) {
+      b.hidden = false;
+      $('span', b).textContent = cyber ? 'Dev mode' : 'Cyber mode';
+      b.setAttribute('aria-label', cyber ? 'Switch to Developer Mode (green theme)' : 'Switch to Cyber Mode (red theme)');
+    });
+    var m = $('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', cyber ? '#100f10' : '#0a0c0b');
+  };
+  paint();
+  tbtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'cyber' ? null : 'cyber';
+      if (!still) { root.classList.add('theme-fade'); setTimeout(function () { root.classList.remove('theme-fade'); }, 350); }
+      if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme');
+      try { localStorage.setItem('theme', next ? 'cyber' : 'dev'); } catch (e) {}
+      paint();
+    });
+  });
+
   /* hero typewriter: the first phrase is already in the HTML, so reduced motion
      and no-JS keep a stable phrase. The loop runs on one timer and pauses while
      the tab is hidden. */
