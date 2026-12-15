@@ -164,8 +164,16 @@ p.body { margin-bottom: 1rem; }
 .tl .mono { color: #0a7a55; display: block; }
 .tl b { display: block; font-size: 1.05rem; }
 .tl p { color: var(--light-muted); font-size: .94rem; }
-.event { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--light-line); }
+.event { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; }
 .event img { width: 5.5rem; aspect-ratio: 3/4; object-fit: cover; }
+.grp { padding-top: 1.4rem; margin-top: 1.4rem; border-top: 1px solid var(--light-line); }
+.grp:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.grp h3 { color: var(--light-muted); font-weight: 400; margin-bottom: 1rem; }
+.grp .tl div:last-child { padding-bottom: .2rem; }
+.grp .tl div + div { padding-top: .2rem; }
+.grp.win .tl { border-left-color: #0a7a55; }
+.grp.win .tl b { font-size: 1.25rem; }
+.grp.win h3 { color: #0a7a55; }
 .event p { font-size: .9rem; color: var(--light-muted); }
 
 /* process */
