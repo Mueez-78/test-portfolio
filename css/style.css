@@ -180,11 +180,8 @@ p.body { margin-bottom: 1rem; }
 .jobs .kind.ev { border-style: dashed; }
 .evt { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem clamp(1.5rem, 4vw, 3rem); }
 .evt h3 { align-self: start; margin-bottom: 0; }
-.evs { display: grid; grid-template-columns: repeat(2, minmax(0, 20rem)); gap: clamp(1rem, 3vw, 2rem); }
-.evs figure { margin: 0; }
-.evs img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
-.evs figcaption { margin-top: .8rem; font-size: .9rem; color: var(--light-muted); }
-.evs figcaption b { font-size: 1rem; color: var(--light-ink); margin-bottom: .1rem; }
+.evs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(1.5rem, 4vw, 3rem); border-top: 1px solid var(--light-line); }
+.evs li { padding: 1.2rem 0; border-bottom: 1px solid var(--light-line); }
 .win { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: end; }
 .win .num { font: 700 clamp(5rem, 15vw, 11rem)/.8 var(--display); color: transparent; -webkit-text-stroke: 1px var(--accent); }
 .win b { font: 700 clamp(1.8rem, 3.8vw, 3rem)/1.02 var(--display); text-transform: uppercase; margin-bottom: .4rem; }
@@ -232,7 +229,7 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
   .row .kinds, .row .yr { display: none; }
   .peek { display: none; }
   .about, .steps, .split, .evt, .win { grid-template-columns: 1fr; }
-  .evs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evs { grid-template-columns: 1fr; }
   .split .cat:first-child { padding-right: 0; }
   .jobs li { flex-direction: column-reverse; gap: .6rem; }
   .win { gap: 1rem; }
