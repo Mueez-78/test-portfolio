@@ -1,4 +1,4 @@
 Contact: mailto:muizudesu@gmail.com
 Expires: 2027-12-15T00:00:00.000Z
 Preferred-Languages: en, ms
-Canonical: https://mueez.my/.well-known/security.txt
+Canonical: https://portfolio.mueez.my/.well-known/security.txt

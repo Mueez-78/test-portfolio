@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mueez.my/sitemap.xml
+Sitemap: https://portfolio.mueez.my/sitemap.xml
