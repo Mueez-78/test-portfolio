@@ -98,7 +98,7 @@ h1.big .acc { color: var(--accent); }
 
 /* focus rail */
 .rail { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
-.rail article { padding: 1.8rem 1.5rem 2rem; background: var(--panel); position: relative; transition: background .3s; display: flex; flex-direction: column; min-height: 22rem; }
+.rail article { padding: 1.8rem 1.5rem 2rem; background: var(--panel); position: relative; transition: background .3s; display: flex; flex-direction: column; }
 .rail article + article { border-left: 1px solid var(--line); }
 .rail article:hover { background: var(--panel-2); }
 .rail article::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s; }
@@ -106,7 +106,7 @@ h1.big .acc { color: var(--accent); }
 .rail .n { color: var(--accent); }
 .rail h3 { font: 700 2.6rem/.95 var(--display); text-transform: uppercase; margin: 1.2rem 0 .9rem; }
 .rail p { color: var(--muted); font-size: .94rem; }
-.rail ul { list-style: none; padding: 0; margin: auto 0 0; display: flex; flex-wrap: wrap; gap: .35rem; padding-top: 1.4rem; }
+.rail ul { list-style: none; padding: 1.2rem 0 0; margin: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .rail li { font: 400 .68rem var(--mono); border: 1px solid var(--line); padding: .15rem .5rem; color: var(--muted); }
 
 /* work list */
@@ -244,9 +244,10 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
   .hero { grid-template-columns: 1fr; padding-top: 5.5rem; gap: 2.4rem; }
   .frame { justify-self: start; width: min(100%, 20rem); margin-left: .8rem; }
   .badge-fyp { left: -.8rem; }
-  .rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .rail article.rv { transform: none; }
-  .rail article { scroll-snap-align: start; min-height: 20rem; }
+  .rail article { scroll-snap-align: start; }
+  .rail h3 { font-size: 2.1rem; margin: 1rem 0 .7rem; }
   .row { grid-template-columns: 2.4rem 1fr 1.5rem; }
   .row .kinds, .row .yr { display: none; }
   .peek { display: none; }
