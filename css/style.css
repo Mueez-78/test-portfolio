@@ -275,7 +275,24 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
 #menu nav a { display: block; text-decoration: none; font: 700 3rem/1.15 var(--display); text-transform: uppercase; border-bottom: 1px solid var(--line); padding: .3rem 0; }
 #menu nav a i { font: 400 .75rem var(--mono); color: var(--accent); margin-right: .8rem; font-style: normal; }
 
+/* opening sequence: first visit per session only (see js/gate.js) */
+.intro { display: none; }
+html.intro-on .intro { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; background: var(--bg); padding: 0 clamp(1.2rem, 4vw, 4rem); transition: opacity .45s ease; }
+html.intro-on .intro.off { opacity: 0; pointer-events: none; }
+.intro .term { font: 400 clamp(.9rem, 2.4vw, 1.05rem)/1.9 var(--mono); color: var(--muted); min-height: 8rem; }
+.intro .tl { min-height: 1.9em; }
+.intro .tl b { color: var(--accent); font-weight: 400; }
+.intro .tl .caret { height: 1.1em; vertical-align: -.2em; }
+.intro .nm { display: none; font: 700 clamp(3.4rem, 14vw, 8rem)/.9 var(--display); color: var(--text); text-transform: uppercase; letter-spacing: .01em; }
+.intro.named .tl { display: none; }
+.intro.named .nm { display: block; }
+.intro .nm .caret { height: .8em; width: .07em; vertical-align: -.02em; }
+html.intro-on h1.big span { opacity: 0; transform: translateY(38%); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); white-space: nowrap; }
+html.intro-on h1.big span.go { opacity: 1; transform: none; }
+h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align: -.02em; }
+
 @media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv { opacity: 1; transform: none; }

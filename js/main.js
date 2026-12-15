@@ -32,6 +32,42 @@
     addEventListener('load', queue);
   } else { pending.forEach(reveal); }
 
+
+  /* opening sequence (first visit per session): terminal lines, then the name,
+     then the three headline lines rise in one after another. Skippable with a
+     click, key or scroll. js/gate.js has already hidden the headline. */
+  var lead = 0, root = document.documentElement;
+  var ov = $('#intro');
+  if (ov && root.classList.contains('intro-on') && !still) {
+    lead = 2300;
+    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+    var tls = $$('.tl', ov), nm = $('.nm', ov), line1 = $('span', tls[0]);
+    var spans = $$('h1.big > span'), timers = [], over = false;
+    var cur = document.createElement('i'); cur.className = 'caret';
+    var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var typeInto = function (el, text, start, step) {
+      for (var i = 1; i <= text.length; i++) (function (n) { at(start + n * step, function () { el.textContent = text.slice(0, n); }); })(i);
+    };
+    var finish = function () {
+      if (over) return; over = true;
+      timers.forEach(clearTimeout);
+      ov.classList.add('off');
+      spans.forEach(function (s, i) { at(i * 260, function () { s.classList.add('go'); if (cur.parentNode) cur.parentNode.removeChild(cur); s.appendChild(cur); }); });
+      at(spans.length * 260 + 800, function () {
+        if (cur.parentNode) cur.parentNode.removeChild(cur);
+        root.classList.remove('intro-on');
+      });
+    };
+    typeInto(line1, 'Initializing portfolio…', 250, 26);
+    at(1000, function () { tls[0].lastChild.style.display = 'none'; tls[1].textContent = 'Loading developer profile…'; });
+    at(1350, function () { tls[2].textContent = 'Access granted.'; tls[2].style.color = 'var(--accent)'; });
+    at(1750, function () { ov.classList.add('named'); });
+    typeInto(nm, 'MUIZUDDIN', 1750, 45);
+    at(2300, finish);
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { finish(); }, { once: true, passive: true, capture: true }); });
+    window.__finish = finish;
+  }
+
   /* hero typewriter: the first phrase is already in the HTML, so reduced motion
      and no-JS keep a stable phrase. The loop runs on one timer and pauses while
      the tab is hidden. */
@@ -51,7 +87,7 @@
       }
       tid = setTimeout(tick, wait);
     };
-    tid = setTimeout(tick, 700);
+    tid = setTimeout(tick, 700 + lead);
     document.addEventListener('visibilitychange', function () {
       clearTimeout(tid);
       if (!document.hidden) tid = setTimeout(tick, 300);
