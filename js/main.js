@@ -32,6 +32,32 @@
     addEventListener('load', queue);
   } else { pending.forEach(reveal); }
 
+  /* hero typewriter: the first phrase is already in the HTML, so reduced motion
+     and no-JS keep a stable phrase. The loop runs on one timer and pauses while
+     the tab is hidden. */
+  var tw = $('#typed');
+  if (tw && !still) {
+    var words = ['Web Development', 'IoT Engineering', 'Cybersecurity', 'Software Engineering'];
+    var wi = 0, ci = 0, del = false, tid = 0;
+    tw.textContent = '';
+    var tick = function () {
+      var w = words[wi], wait;
+      if (!del) {
+        ci++; tw.textContent = w.slice(0, ci);
+        if (ci === w.length) { del = true; wait = 1500; } else { wait = 75 + Math.random() * 25; }
+      } else {
+        ci--; tw.textContent = w.slice(0, ci);
+        if (ci === 0) { del = false; wi = (wi + 1) % words.length; wait = 350; } else { wait = 40 + Math.random() * 15; }
+      }
+      tid = setTimeout(tick, wait);
+    };
+    tid = setTimeout(tick, 700);
+    document.addEventListener('visibilitychange', function () {
+      clearTimeout(tid);
+      if (!document.hidden) tid = setTimeout(tick, 300);
+    });
+  }
+
   /* active section in sidebar */
   var links = $$('.side nav a');
   var secs = links.map(function (a) { return $(a.getAttribute('href')); });
