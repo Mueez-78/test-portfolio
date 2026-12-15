@@ -1,496 +1,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muizuddin Elias — IT student, web, IoT &amp; security</title>
-<meta name="description" content="Diploma in IT student at UniKL MIIT building web apps, IoT hardware and home-network tools. Looking for an internship in web development, software engineering or cybersecurity.">
-<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<style>
-  :root {
-    --paper: #eeeeea; --card: #f6f6f2; --ink: #232323; --muted: #5b5b57;
-    --line: #d2d2ca; --accent: #1d5c46; --accent-soft: #dfe9e3; --mark: #e3e3dc;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    color-scheme: light;
-  }
-  :root[data-theme="dark"] {
-    --paper: #151614; --card: #1c1d1a; --ink: #e8e7e1; --muted: #a4a49b;
-    --line: #333430; --accent: #7fc4a3; --accent-soft: #1e2a24; --mark: #252622;
-    color-scheme: dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #151614; --card: #1c1d1a; --ink: #e8e7e1; --muted: #a4a49b;
-      --line: #333430; --accent: #7fc4a3; --accent-soft: #1e2a24; --mark: #252622;
-      color-scheme: dark;
-    }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
-  a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
-  a:hover { color: var(--accent); text-decoration-color: currentColor; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  img { max-width: 100%; height: auto; display: block; }
-  button { font: inherit; color: inherit; }
-
-  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
-
-  /* header */
-  header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; height: 3.5rem; }
-  .brand { font-family: var(--mono); font-size: .85rem; text-decoration: none; }
-  .brand::before { content: "$ "; color: var(--accent); }
-  .nav-r { display: flex; align-items: center; gap: 1.2rem; }
-  nav { display: flex; gap: 1.2rem; font-size: .88rem; }
-  nav a { text-decoration: none; color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
-  nav a:hover, nav a.on { color: var(--ink); }
-  nav a.on { border-color: var(--accent); }
-  #theme { background: none; border: 1px solid var(--line); width: 2.1rem; height: 2.1rem; cursor: pointer; display: grid; place-items: center; }
-  #theme:hover { border-color: var(--accent); }
-  #theme svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  #progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
-
-  section { padding: 4.5rem 0 0; }
-  h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height: 1.15; }
-  h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); letter-spacing: .005em; }
-  h2 { font-family: var(--mono); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-bottom: .7rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-  h3 { font-size: 1.35rem; }
-  p { margin: 0 0 1rem; }
-  .mono { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
-
-  /* reveal */
-  .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--d, 0s); }
-  .rv.in { opacity: 1; transform: none; }
-
-  /* hero */
-  #top { padding-top: 3.5rem; display: grid; grid-template-columns: 1.25fr 1fr; gap: 3.5rem; align-items: center; }
-  .role { font-family: var(--mono); font-size: .85rem; color: var(--accent); margin: 0 0 1.1rem; }
-  .lede { font-size: 1.15rem; margin: 1.5rem 0 1.8rem; max-width: 33rem; }
-  #word { display: inline-block; color: var(--accent); border-bottom: 2px solid var(--accent); transition: opacity .35s, transform .35s; }
-  #word.out { opacity: 0; transform: translateY(6px); }
-  .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-  .btn { display: inline-block; padding: .6rem 1.1rem; border: 1px solid var(--ink); font-size: .9rem; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
-  .btn:hover { background: var(--ink); color: var(--paper); }
-  .btn.solid { background: var(--ink); color: var(--paper); }
-  .btn.solid:hover { background: var(--accent); border-color: var(--accent); }
-
-  .gallery { position: relative; aspect-ratio: 4/5; overflow: hidden; border: 1px solid var(--line); background: var(--mark); max-width: 24rem; justify-self: end; width: 100%; }
-  .gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 6s ease-out; }
-  .gallery img.on { opacity: 1; transform: scale(1); }
-  .gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem 1rem .8rem; background: linear-gradient(transparent, rgba(0,0,0,.65)); color: #fff; font-family: var(--mono); font-size: .75rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
-  .dots { display: flex; gap: .4rem; }
-  .dots button { width: .55rem; height: .55rem; border-radius: 50%; border: 1px solid #fff; background: transparent; padding: 0; cursor: pointer; }
-  .dots button[aria-current="true"] { background: #fff; }
-
-  /* live strip */
-  .live { margin-top: 3.5rem; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); background: var(--card); }
-  .live > div { padding: 1rem 1.2rem; min-width: 0; }
-  .live > div + div { border-left: 1px solid var(--line); }
-  .live .k { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .25rem; }
-  .live .v { font-size: .95rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pulse { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); margin-right: .5rem; position: relative; }
-  .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: ping 2s infinite; }
-  @keyframes ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(3.2); opacity: 0; } }
-
-  /* focus areas */
-  .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-  .area { background: var(--paper); padding: 1.4rem; transition: background .25s; }
-  .area:hover { background: var(--card); }
-  .area h3 { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .7rem; }
-  .area p { margin: 0; color: var(--muted); font-size: .93rem; }
-  .area p b { color: var(--ink); font-weight: 500; }
-
-  /* projects */
-  .filters { display: flex; gap: .4rem; flex-wrap: wrap; text-transform: none; letter-spacing: 0; }
-  .filters button { background: none; border: 1px solid var(--line); padding: .2rem .7rem; font-family: var(--mono); font-size: .75rem; cursor: pointer; color: var(--muted); transition: all .2s; }
-  .filters button:hover { border-color: var(--accent); color: var(--ink); }
-  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
-  .card { background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; transition: transform .3s, border-color .3s, box-shadow .3s; }
-  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 28px -18px rgba(0,0,0,.35); }
-  .card.hide { display: none; }
-  .card.wide { grid-column: 1 / -1; flex-direction: row; }
-  .thumb { background: var(--mark); aspect-ratio: 16/9; overflow: hidden; display: grid; place-items: center; border-bottom: 1px solid var(--line); }
-  .card.wide .thumb { width: 45%; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--line); flex-shrink: 0; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .6s; }
-  .thumb img.contain { object-fit: contain; padding: 1.2rem; width: auto; max-height: 100%; }
-  .card:hover .thumb img { transform: scale(1.05); }
-  .body { padding: 1.3rem 1.4rem 1.4rem; display: flex; flex-direction: column; flex: 1; }
-  .p-head { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; align-items: baseline; margin-bottom: .3rem; }
-  .badge { font-family: var(--mono); font-size: .7rem; padding: .05rem .5rem; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--line); white-space: nowrap; }
-  .p-sub { margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
-  .body p { font-size: .93rem; }
-  .stack { display: flex; flex-wrap: wrap; gap: .35rem; margin: auto 0 .9rem; padding-top: .3rem; }
-  .stack span { font-family: var(--mono); font-size: .7rem; padding: .1rem .5rem; border: 1px solid var(--line); color: var(--muted); }
-  details summary { cursor: pointer; font-size: .86rem; color: var(--accent); width: fit-content; }
-  details summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-  details > div { padding-top: 1rem; }
-  figure { margin: 0 0 1rem; }
-  figcaption.c { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-top: .4rem; }
-  details figure img { border: 1px solid var(--line); background: #fff; width: 100%; }
-  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
-  .links { display: flex; gap: 1.2rem; font-size: .86rem; margin-top: .8rem; }
-
-  /* events + timeline */
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .row { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0 0 1.4rem 1.1rem; border-left: 1px solid var(--line); position: relative; margin-left: .3rem; }
-  .row::before { content: ""; position: absolute; left: -.31rem; top: .55rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
-  .row p { margin: 0; color: var(--muted); font-size: .93rem; }
-  .row strong { color: var(--ink); font-weight: 600; display: block; }
-  .event-photo { margin-top: .5rem; display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; }
-  .event-photo img { width: 6rem; aspect-ratio: 3/4; object-fit: cover; border: 1px solid var(--line); }
-
-  /* contact */
-  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-  .contact-list { list-style: none; padding: 0; margin: 0; font-family: var(--mono); font-size: .92rem; }
-  .contact-list li { display: flex; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
-  .contact-list span { width: 5.5rem; color: var(--muted); }
-  .big { font-family: var(--serif); font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.2; margin-bottom: 1rem; }
-
-  footer { margin-top: 5.5rem; border-top: 1px solid var(--line); padding: 1.4rem 0 2.5rem; color: var(--muted); font-size: .82rem; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-
-  @media (max-width: 800px) {
-    #top, .two, .contact { grid-template-columns: 1fr; gap: 2.2rem; }
-    .gallery { justify-self: start; max-width: 20rem; }
-    .live { grid-template-columns: 1fr; }
-    .live > div + div { border-left: 0; border-top: 1px solid var(--line); }
-    .grid { grid-template-columns: 1fr; }
-    .card.wide { flex-direction: column; }
-    .card.wide .thumb { width: 100%; aspect-ratio: 16/9; border-right: 0; border-bottom: 1px solid var(--line); }
-    nav { display: none; }
-    .row { grid-template-columns: 1fr; gap: .1rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .rv { opacity: 1; transform: none; }
-  }
-</style>
+<title>Muizuddin Elias — Web, IoT &amp; Security student | Internship</title>
+<meta name="description" content="IT student at UniKL MIIT building web apps, IoT hardware and home-network tools, moving into cybersecurity. Open to internships in web development, software engineering and security.">
+<meta name="theme-color" content="#0a0c0b">
+<link rel="canonical" href="https://mueez.my/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Muizuddin Elias — Web, IoT &amp; Security student">
+<meta property="og:description" content="Build it. Break it. Secure it. Projects from UniKL MIIT: IoT smart lockers, Raspberry Pi network tools and more.">
+<meta property="og:url" content="https://mueez.my/">
+<meta property="og:image" content="https://mueez.my/picture/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Muhammad Muizuddin Bin Elias","alternateName":"Muizuddin","url":"https://mueez.my/","email":"mailto:muizudesu@gmail.com","jobTitle":"IT student (web, IoT and security)","alumniOf":{"@type":"CollegeOrUniversity","name":"Universiti Kuala Lumpur, Malaysian Institute of Information Technology"},"address":{"@type":"PostalAddress","addressLocality":"Kuala Lumpur","addressCountry":"MY"},"knowsAbout":["Laravel","PHP","JavaScript","ESP32","Raspberry Pi","Network security","Linux"],"sameAs":["https://github.com/Mueez-78","https://linkedin.com/in/mueez06"]}</script>
+<script src="/js/main.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <a class="brand" href="#top">muizuddin</a>
-    <div class="nav-r">
-      <nav aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <button id="theme" type="button" aria-label="Switch light and dark theme">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-    </div>
+<!-- desktop sidebar -->
+<aside class="side">
+  <a class="logo" href="#top" aria-label="Muizuddin, home"><b>M</b>Muizuddin</a>
+  <nav aria-label="Main">
+    <ol>
+      <li><a href="#focus"><i>01</i>Focus</a></li>
+      <li><a href="#work"><i>02</i>Work</a></li>
+      <li><a href="#about"><i>03</i>About</a></li>
+      <li><a href="#process"><i>04</i>Process</a></li>
+      <li><a href="#contact"><i>05</i>Contact</a></li>
+    </ol>
+  </nav>
+  <div>
+    <small>Kuala Lumpur · <span data-clock>--:--</span></small>
+    <a class="cta" href="mailto:muizudesu@gmail.com">Hire me ↗</a>
   </div>
-  <div id="progress"></div>
-</header>
+</aside>
 
-<main class="wrap">
+<!-- mobile chrome -->
+<header class="top-m">
+  <a class="logo" href="#top" aria-label="Muizuddin, home"><b>M</b>Muizuddin</a>
+  <button type="button" data-open="menu" aria-haspopup="dialog">Menu</button>
+</header>
+<nav class="dock" aria-label="Quick contact">
+  <a href="mailto:muizudesu@gmail.com">Email me</a>
+  <a href="tel:+60137877998">Call</a>
+  <a href="https://linkedin.com/in/mueez06" rel="noopener">LinkedIn</a>
+</nav>
+<dialog id="menu" aria-label="Menu">
+  <div class="dlg">
+    <div class="dlg-top"><span class="mono acc">Menu</span><button class="close" type="button" data-close aria-label="Close menu">✕</button></div>
+    <nav aria-label="Mobile">
+      <a href="#focus" data-close><i>01</i>Focus</a>
+      <a href="#work" data-close><i>02</i>Work</a>
+      <a href="#about" data-close><i>03</i>About</a>
+      <a href="#process" data-close><i>04</i>Process</a>
+      <a href="#contact" data-close><i>05</i>Contact</a>
+    </nav>
+  </div>
+</dialog>
+
+<main id="main">
 
   <section id="top">
-    <div>
-      <p class="role rv">Diploma in IT · UniKL MIIT · graduating 2027</p>
-      <h1 class="rv" style="--d:.08s">Muhammad Muizuddin Bin Elias</h1>
-      <p class="lede rv" style="--d:.16s">I build <span id="word">web apps</span> and I'm moving toward security. Currently looking for an internship in web development, software engineering or cybersecurity.</p>
-      <div class="actions rv" style="--d:.24s">
-        <a class="btn solid" href="#projects">See projects</a>
-        <a class="btn" href="mailto:muizudesu@gmail.com">Email me</a>
+    <div class="hero">
+      <div>
+        <span class="mono prompt rv">muizuddin · UniKL MIIT · grad 2027</span>
+        <h1 class="big rv d1"><span>Build it.</span><span class="out">Break it.</span><span class="acc">Secure it.</span></h1>
+        <p class="lede rv d2">I'm <b>Muizuddin</b>, an IT student who builds web apps and IoT hardware, and is moving into cybersecurity. I'm looking for an <b>internship</b> in web development, software engineering or security.</p>
+        <div class="btns rv d3">
+          <a class="btn solid" href="#work">See my work</a>
+          <a class="btn" href="mailto:muizudesu@gmail.com">Email me</a>
+        </div>
       </div>
+      <figure class="frame rv d2" id="gallery" aria-label="Photos of Muizuddin">
+        <span class="badge-fyp">FYP Showcase 2026</span>
+        <div class="stage">
+          <img class="on" src="/picture/g1.webp" alt="Muizuddin in a suit in front of the Universiti Kuala Lumpur sign" data-cap="UniKL · Kuala Lumpur" width="720" height="960" fetchpriority="high">
+          <img src="/picture/g2.webp" alt="Muizuddin pointing at the UniKL website address on the campus sign" data-cap="UniKL MIIT campus" width="720" height="960" loading="lazy">
+          <img src="/picture/g3.webp" alt="Muizuddin with a lanyard in front of the Positive Hack Talks Kuala Lumpur stage screen" data-cap="Positive Hack Talks · KL" width="720" height="960" loading="lazy">
+        </div>
+        <figcaption><span class="mono" id="cap">UniKL · Kuala Lumpur</span><span class="dots" id="dots"></span></figcaption>
+      </figure>
     </div>
-
-    <figure class="gallery rv" style="--d:.2s; margin:0" id="gallery" aria-label="Photos of Muizuddin">
-      <img class="on" src="picture/g1.webp" alt="Muizuddin in a suit in front of the Universiti Kuala Lumpur sign" data-cap="UniKL, Kuala Lumpur" width="720" height="960" fetchpriority="high">
-      <img src="picture/g2.webp" alt="Muizuddin pointing at the UniKL website address on the campus sign" data-cap="UniKL MIIT campus" width="720" height="960" loading="lazy">
-      <img src="picture/g3.webp" alt="Muizuddin with a lanyard in front of the Positive Hack Talks Kuala Lumpur stage screen" data-cap="Positive Hack Talks, Kuala Lumpur" width="720" height="960" loading="lazy">
-      <figcaption><span id="cap">UniKL, Kuala Lumpur</span><span class="dots" id="dots"></span></figcaption>
-    </figure>
-  </section>
-
-  <div class="live rv" aria-label="Live status">
-    <div><span class="k">Local time · Kuala Lumpur</span><span class="v" id="clock">--:--:--</span></div>
-    <div><span class="k">Status</span><span class="v"><i class="pulse"></i>Open to internship offers</span></div>
-    <div><span class="k">Latest on GitHub</span><span class="v" id="gh">Loading…</span></div>
-  </div>
-
-  <section id="work">
-    <h2>What I work with</h2>
-    <div class="areas">
-      <div class="area rv">
-        <h3>Software</h3>
-        <p><b>Laravel, PHP, MySQL, JavaScript, Tailwind CSS</b> for web. <b>Java</b> and <b>C++</b> from coursework, <b>Python</b> for computer vision. Git and GitHub throughout.</p>
-      </div>
-      <div class="area rv" style="--d:.07s">
-        <h3>Security &amp; networks</h3>
-        <p><b>Linux, DNS, WebSockets, OAuth.</b> A DNS sinkhole protects my home network, I read traffic to see how protocols behave, and I attended Positive Hack Talks in Kuala Lumpur.</p>
-      </div>
-      <div class="area rv" style="--d:.14s">
-        <h3>Hardware</h3>
-        <p><b>ESP32, Arduino, Raspberry Pi.</b> Relay-driven electromagnetic locks, reed-switch door sensors and a chat server on a Pi Zero.</p>
-      </div>
-      <div class="area rv" style="--d:.21s">
-        <h3>Design</h3>
-        <p><b>Figma</b> wireframes and <b>Draw.io</b> system diagrams before building. English (proficient), Malay (native).</p>
-      </div>
+    <div class="strip" aria-label="Live status">
+      <div><span class="mono k">Local time · KL</span><span class="v" data-clock>--:--:--</span></div>
+      <div><span class="mono k">Status</span><span class="v"><i class="pulse"></i>Open to internship offers</span></div>
+      <div><span class="mono k">Latest on GitHub</span><span class="v" id="gh">Loading…</span></div>
     </div>
   </section>
 
-  <section id="projects">
-    <h2>
-      <span>Projects</span>
-      <span class="filters" role="group" aria-label="Filter projects">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        <button type="button" data-f="web" aria-pressed="false">Web</button>
-        <button type="button" data-f="iot" aria-pressed="false">IoT</button>
-        <button type="button" data-f="net" aria-pressed="false">Network</button>
-        <button type="button" data-f="app" aria-pressed="false">Desktop / AI</button>
-      </span>
-    </h2>
+  <section id="focus" class="pad">
+    <div class="head">
+      <div><span class="mono tag rv">01 / Focus</span><h2 class="rv d1">What I build</h2></div>
+      <p class="rv d2">Four areas, one habit: design it first, build it small, test it on the real thing.</p>
+    </div>
+    <div class="rail">
+      <article class="rv"><span class="mono n">01 / 04</span><h3>Web</h3><p>Full-stack apps with login, payments and admin dashboards, plus fast static sites.</p><ul><li>Laravel</li><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>Tailwind</li></ul></article>
+      <article class="rv d1"><span class="mono n">02 / 04</span><h3>IoT</h3><p>Hardware that does something: relay-driven locks, door sensors, a chat server on a Pi Zero.</p><ul><li>ESP32</li><li>Arduino</li><li>Raspberry Pi</li><li>C++</li></ul></article>
+      <article class="rv d2"><span class="mono n">03 / 04</span><h3>Network &amp; Security</h3><p>DNS sinkhole at home, OAuth sign-in, WebSockets, and reading traffic to see how protocols really behave.</p><ul><li>Linux</li><li>DNS</li><li>OAuth</li><li>WebSockets</li></ul></article>
+      <article class="rv d3"><span class="mono n">04 / 04</span><h3>Design</h3><p>Wireframes and system diagrams before code, so the build has a plan to follow.</p><ul><li>Figma</li><li>Draw.io</li><li>Python · Java</li></ul></article>
+    </div>
+  </section>
 
-    <div class="grid">
+  <section id="work" class="pad">
+    <div class="head">
+      <div><span class="mono tag rv">02 / Work</span><h2 class="rv d1">Selected projects</h2></div>
+      <p class="rv d2">Click a project for the details, diagrams and screens.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="web" aria-pressed="false">Web</button>
+      <button type="button" data-f="iot" aria-pressed="false">IoT</button>
+      <button type="button" data-f="net" aria-pressed="false">Network</button>
+      <button type="button" data-f="app" aria-pressed="false">Desktop / AI</button>
+    </div>
+    <ul class="list">
 
-      <article class="card wide rv" data-cat="web iot">
-        <div class="thumb"><img src="picture/t-kv.webp" alt="" width="360" height="240" style="object-fit:cover;object-position:center" loading="lazy"></div>
-        <div class="body">
-          <div class="p-head"><h3>Kinetic Vault</h3><span class="badge">Final year project · 2026</span></div>
-          <p class="p-sub">IoT smart locker rental with web payment. Selected for the UniKL MIIT FYP Innovation Showcase 2026.</p>
-          <p>A browser-based locker rental system with no physical keys, no cash and no app to install. Users sign in with Google, pick a locker, pay through ToyyibPay (sandbox), then unlock it from the browser. An ESP32 receives the unlock command and switches a 12V electromagnetic lock through a relay. Admins get locker management, revenue figures, overstay detection and a report queue.</p>
+      <li data-cat="web iot">
+        <button class="row" type="button" data-open="p-kv" data-img="/picture/t-kv.webp"><span class="mono no">01</span><h3>Kinetic Vault</h3><span class="mono kinds">Web · IoT</span><span class="mono yr">FYP 2026</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-kv" aria-label="Kinetic Vault"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">Final year project · UniKL MIIT FYP Innovation Showcase 2026</span><h3>Kinetic Vault</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>IoT smart locker rental with web payment. A browser-based system with no physical keys, no cash and no app to install. Users sign in with Google, pick a locker, pay through ToyyibPay (sandbox) and unlock it from the browser.</p>
+          <p>An ESP32 receives the unlock command and switches a 12V electromagnetic lock through a relay, while a reed switch reports door state. Admins get locker management, revenue figures, overstay detection and a report queue.</p>
           <div class="stack"><span>Laravel</span><span>PHP</span><span>JavaScript</span><span>Tailwind CSS</span><span>ESP32 / C++</span><span>Google OAuth</span><span>ToyyibPay API</span></div>
-          <details>
-            <summary>Architecture and wireframes</summary>
-            <div>
-              <figure>
-                <img src="picture/kv-architecture.webp" alt="System architecture diagram: user journey from login to locker return, admin portal, core business logic and the ESP32 hardware layer" width="1076" height="717" loading="lazy">
-                <figcaption class="c">System architecture: user journey, admin portal, business logic, IoT layer.</figcaption>
-              </figure>
-              <figure>
-                <img src="picture/kv-wireframes-user.webp" alt="User wireframes: find lockers, confirm booking, payment" loading="lazy">
-                <figcaption class="c">User wireframes.</figcaption>
-              </figure>
-              <figure>
-                <img src="picture/kv-wireframes-admin.webp" alt="Admin wireframes: dashboard, finance, lockers" loading="lazy">
-                <figcaption class="c">Admin wireframes.</figcaption>
-              </figure>
-            </div>
-          </details>
-          <div class="links"><a href="https://github.com/Mueez-78">Code on GitHub</a></div>
-        </div>
-      </article>
+          <figure><img src="/picture/kv-architecture.webp" alt="System architecture: user journey, admin portal, core business logic and the ESP32 hardware layer" width="1076" height="717" loading="lazy"><figcaption class="mono">System architecture</figcaption></figure>
+          <div class="two">
+            <figure><img src="/picture/kv-wireframes-user.webp" alt="User wireframes: find lockers, confirm booking, payment" loading="lazy"><figcaption class="mono">User wireframes</figcaption></figure>
+            <figure><img src="/picture/kv-wireframes-admin.webp" alt="Admin wireframes: dashboard, finance, lockers" loading="lazy"><figcaption class="mono">Admin wireframes</figcaption></figure>
+          </div>
+          <div class="btns mt"><a class="btn" href="https://github.com/Mueez-78" rel="noopener">Code on GitHub ↗</a></div>
+        </div></dialog>
+      </li>
 
-      <article class="card rv" data-cat="net iot">
-        <div class="thumb"><img class="contain" src="picture/t-pi.webp" alt="" width="360" height="292" loading="lazy"></div>
-        <div class="body">
-          <div class="p-head"><h3>Network-wide ad blocker</h3><span class="badge">2026</span></div>
-          <p class="p-sub">A Raspberry Pi as the DNS server for the whole home network.</p>
-          <p>Browser extensions don't run on smart TVs or IoT devices, so I moved blocking to DNS. The Pi checks every lookup against community blocklists and returns a void address for known ad and tracker domains. A web dashboard shows live query traffic.</p>
-          <div class="stack"><span>Raspberry Pi</span><span>Linux</span><span>DNS sinkhole</span><span>Dashboard</span></div>
-        </div>
-      </article>
+      <li data-cat="net iot">
+        <button class="row" type="button" data-open="p-ads" data-img="/picture/t-pi.webp"><span class="mono no">02</span><h3>Network-wide ad blocker</h3><span class="mono kinds">Network · IoT</span><span class="mono yr">2026</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-ads" aria-label="Network-wide ad blocker"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">Side project · 2026</span><h3>Network-wide ad blocker</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>A Raspberry Pi acts as the DNS server for the whole home network. Browser extensions don't run on smart TVs or IoT devices, so I moved blocking to DNS.</p>
+          <p>The Pi checks every lookup against community blocklists and returns a void address for known ad and tracker domains. A web dashboard shows live query traffic.</p>
+          <div class="stack"><span>Raspberry Pi</span><span>Linux</span><span>DNS sinkhole</span><span>Blocklists</span><span>Web dashboard</span></div>
+        </div></dialog>
+      </li>
 
-      <article class="card rv" data-cat="net iot web">
-        <div class="thumb"><img class="contain" src="picture/t-chat.webp" alt="" width="300" height="398" loading="lazy"></div>
-        <div class="body">
-          <div class="p-head"><h3>Real-time chat on a Pi Zero</h3><span class="badge">2026</span></div>
-          <p class="p-sub">WebSocket messaging with a WhatsApp-style interface.</p>
-          <p>Full-duplex chat with emoji support. The whole backend runs on a Raspberry Pi Zero, which forced me to deal with network configuration and very limited CPU and memory.</p>
+      <li data-cat="net web">
+        <button class="row" type="button" data-open="p-chat" data-img="/picture/t-chat.webp"><span class="mono no">03</span><h3>Real-time chat on a Pi Zero</h3><span class="mono kinds">Network · Web</span><span class="mono yr">2026</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-chat" aria-label="Real-time chat on a Pi Zero"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">Side project · 2026</span><h3>Real-time chat on a Pi Zero</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>WebSocket messaging with a WhatsApp-style interface and emoji support. Full-duplex, so messages arrive instantly without page reloads.</p>
+          <p>The whole backend runs on a Raspberry Pi Zero, which forced me to deal with network configuration and very limited CPU and memory.</p>
           <div class="stack"><span>WebSockets</span><span>JavaScript</span><span>Raspberry Pi Zero</span></div>
-          <div class="links"><a href="https://github.com/Mueez-78">Code on GitHub</a></div>
-        </div>
-      </article>
+          <div class="btns"><a class="btn" href="https://github.com/Mueez-78" rel="noopener">Code on GitHub ↗</a></div>
+        </div></dialog>
+      </li>
 
-      <article class="card rv" data-cat="app">
-        <div class="thumb"><img src="picture/t-wb.webp" alt="" width="355" height="305" loading="lazy" style="object-position:center"></div>
-        <div class="body">
-          <div class="p-head"><h3>Gesture-controlled whiteboard</h3><span class="badge">2026</span></div>
-          <p class="p-sub">Draw in the air with a webcam.</p>
-          <p>Python and real-time hand tracking turn a normal webcam into a whiteboard: one raised finger draws, two raised fingers erase.</p>
+      <li data-cat="app">
+        <button class="row" type="button" data-open="p-wb" data-img="/picture/t-wb.webp"><span class="mono no">04</span><h3>Gesture whiteboard</h3><span class="mono kinds">Desktop · AI</span><span class="mono yr">2026</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-wb" aria-label="Gesture-controlled whiteboard"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">Side project · 2026</span><h3>Gesture whiteboard</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>Draw in the air with a webcam. Python and real-time hand tracking turn a normal webcam into a whiteboard: one raised finger draws, two raised fingers erase.</p>
           <div class="stack"><span>Python</span><span>Computer vision</span><span>Hand tracking</span></div>
-          <div class="links"><a href="https://github.com/Mueez-78">Code on GitHub</a></div>
-        </div>
-      </article>
+          <div class="btns"><a class="btn" href="https://github.com/Mueez-78" rel="noopener">Code on GitHub ↗</a></div>
+        </div></dialog>
+      </li>
 
-      <article class="card rv" data-cat="web">
-        <div class="thumb"><img src="picture/t-kaksaba.webp" alt="" width="560" height="420" loading="lazy"></div>
-        <div class="body">
-          <div class="p-head"><h3>KakSaba.com</h3><span class="badge">In progress</span></div>
-          <p class="p-sub">Menu and info site for a Malaysian kuih bakery.</p>
-          <p>Plain HTML, CSS and vanilla JavaScript with WebP images so it loads fast on any phone. Batik patterns tie it to the traditional kuih. Built from a Figma wireframe with AI-assisted coding, then reviewed and edited by hand.</p>
-          <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Figma</span></div>
-          <details>
-            <summary>Full-page screenshot</summary>
-            <div><figure><img src="picture/kaksaba.webp" alt="Full-page screenshot of the KakSaba website" loading="lazy"></figure></div>
-          </details>
-        </div>
-      </article>
+      <li data-cat="web">
+        <button class="row" type="button" data-open="p-kak" data-img="/picture/t-kaksaba.webp"><span class="mono no">05</span><h3>KakSaba.com</h3><span class="mono kinds">Web</span><span class="mono yr">In progress</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-kak" aria-label="KakSaba.com"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">In progress · 2026</span><h3>KakSaba.com</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>Menu and info site for a Malaysian kuih bakery. Plain HTML, CSS and vanilla JavaScript with WebP images, so it loads fast on any phone. Batik patterns tie it to the traditional kuih.</p>
+          <p>Built from a Figma wireframe with AI-assisted coding to speed things up, then reviewed and edited by hand.</p>
+          <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Figma</span><span>WebP</span></div>
+          <figure><img src="/picture/kaksaba.webp" alt="Full-page screenshot of the KakSaba bakery website" width="560" loading="lazy"><figcaption class="mono">Current build</figcaption></figure>
+        </div></dialog>
+      </li>
 
-      <article class="card wide rv" data-cat="app">
-        <div class="thumb"><img class="contain" src="picture/t-cur.webp" alt="" width="480" height="320" loading="lazy" style="object-position:center"></div>
-        <div class="body">
-          <div class="p-head"><h3>Live currency converter</h3><span class="badge">Java · 2025</span></div>
-          <p class="p-sub">Desktop app with live exchange rates.</p>
-          <p>Fetches rates from a REST endpoint, parses the JSON into typed data and keeps them in HashMaps. A single-pair mode and a bulk mode convert one amount into every currency.</p>
-          <div class="stack"><span>Java</span><span>NetBeans</span><span>REST</span><span>JSON</span></div>
-          <details>
-            <summary>Screens</summary>
-            <div class="shots">
-              <figure><img src="picture/currency-specific.webp" alt="Specific conversion screen" loading="lazy"><figcaption class="c">Specific</figcaption></figure>
-              <figure><img src="picture/currency-bulk.webp" alt="Bulk conversion screen" loading="lazy"><figcaption class="c">Bulk</figcaption></figure>
-            </div>
-          </details>
-        </div>
-      </article>
-
-    </div>
-    <p class="mono" style="margin-top:1.4rem">Also: student attendance system design (Figma, Draw.io, database schema, Waterfall), early 2025.</p>
+      <li data-cat="app">
+        <button class="row" type="button" data-open="p-cur" data-img="/picture/t-cur.webp"><span class="mono no">06</span><h3>Live currency converter</h3><span class="mono kinds">Desktop</span><span class="mono yr">2025</span><span class="arr" aria-hidden="true">↗</span></button>
+        <dialog id="p-cur" aria-label="Live currency converter"><div class="dlg">
+          <div class="dlg-top"><div><span class="mono sub">Java course project · 2025</span><h3>Live currency converter</h3></div><button class="close" type="button" data-close aria-label="Close">✕</button></div>
+          <p>Fetches live exchange rates from a REST endpoint, parses the JSON into typed data and keeps it in HashMaps. A specific mode converts one pair, and a bulk mode converts one amount into every currency.</p>
+          <div class="stack"><span>Java</span><span>NetBeans</span><span>REST</span><span>JSON</span><span>HashMap</span></div>
+          <div class="two">
+            <figure><img src="/picture/currency-specific.webp" alt="Specific conversion screen" loading="lazy"><figcaption class="mono">Specific</figcaption></figure>
+            <figure><img src="/picture/currency-bulk.webp" alt="Bulk conversion screen with rate table" loading="lazy"><figcaption class="mono">Bulk</figcaption></figure>
+          </div>
+        </div></dialog>
+      </li>
+    </ul>
+    <p class="mono rv note">Also: student attendance system design (Figma, Draw.io, database schema, Waterfall), early 2025.</p>
   </section>
+  <div class="peek" id="peek" aria-hidden="true"></div>
 
-  <section id="about">
-    <h2>About &amp; experience</h2>
-    <div class="two">
-      <div class="rv">
-        <p class="big">Software that touches something physical, or sits close to the network.</p>
-        <p style="color:var(--muted)">I'm a Diploma in IT student at UniKL MIIT. Coursework covers OOSAD, database systems, mobile development, operating systems and web development. Next I want to go deeper on security: web application security, how my own projects could be attacked, and how to defend them.</p>
-        <div class="event-photo">
-          <img src="picture/g3.webp" alt="" width="96" height="128" loading="lazy">
-          <p class="mono" style="margin:0">Positive Hack Talks, Kuala Lumpur: a security conference I attended.</p>
+  <section id="about" class="pad">
+    <div class="head">
+      <div><span class="mono tag rv">03 / About</span><h2 class="rv d1">Who's behind it</h2></div>
+    </div>
+    <div class="about">
+      <div>
+        <p class="statement rv">Software that touches something physical, or sits close to the network.</p>
+        <p class="body rv">I'm a Diploma in IT student at UniKL MIIT. Coursework covers OOSAD, database systems, mobile development, operating systems and web development.</p>
+        <p class="body rv">Next I want to go deeper on security: web application security, how my own projects could be attacked, and how to defend them.</p>
+        <div class="facts rv">
+          <div><strong>6</strong><span>projects built</span></div>
+          <div><strong>3</strong><span>boards: ESP32, Pi, Pi Zero</span></div>
+          <div><strong>2026</strong><span>FYP Showcase selection</span></div>
+          <div><strong>EN · BM</strong><span>proficient · native</span></div>
         </div>
       </div>
       <div>
-        <div class="row rv"><span class="mono">2026</span><p><strong>FYP Innovation Showcase</strong>Kinetic Vault selected, UniKL MIIT.</p></div>
-        <div class="row rv"><span class="mono">Jul 2024 – Jan 2027</span><p><strong>UniKL MIIT</strong>Diploma in Information Technology.</p></div>
-        <div class="row rv"><span class="mono">Event</span><p><strong>Selangor International Business Summit</strong>Launch crew: media coordination, F&amp;B logistics, information counter.</p></div>
-        <div class="row rv"><span class="mono">Part-time</span><p><strong>Pishang Bites</strong>Kiosk operations in Ampang and Saloma Bridge: orders, food prep, customers at speed.</p></div>
+        <div class="tl rv">
+          <div><span class="mono">2026</span><b>FYP Innovation Showcase</b><p>Kinetic Vault selected, UniKL MIIT.</p></div>
+          <div><span class="mono">Jul 2024 – Jan 2027</span><b>Diploma in Information Technology</b><p>Universiti Kuala Lumpur MIIT.</p></div>
+          <div><span class="mono">Event</span><b>Selangor International Business Summit</b><p>Launch crew: media coordination, F&amp;B logistics and the information counter.</p></div>
+          <div><span class="mono">Part-time</span><b>Pishang Bites</b><p>Kiosk operations in Ampang and Saloma Bridge: orders, food prep, customers at speed.</p></div>
+        </div>
+        <div class="event rv">
+          <img src="/picture/g3.webp" alt="" width="88" height="117" loading="lazy">
+          <p>Attended <b>Positive Hack Talks</b> in Kuala Lumpur, a security conference.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="contact">
-    <h2>Contact</h2>
-    <div class="contact">
-      <div class="rv">
-        <p class="big">Have an internship in web, software or security? Let's talk.</p>
-        <a class="btn solid" href="mailto:muizudesu@gmail.com">Send an email</a>
-      </div>
-      <ul class="contact-list rv" style="--d:.1s">
-        <li><span>email</span><a href="mailto:muizudesu@gmail.com">muizudesu@gmail.com</a></li>
-        <li><span>phone</span><a href="tel:+60137877998">+60 13-787 7998</a></li>
-        <li><span>github</span><a href="https://github.com/Mueez-78" rel="noopener">Mueez-78</a></li>
-        <li><span>linkedin</span><a href="https://linkedin.com/in/mueez06" rel="noopener">mueez06</a></li>
-      </ul>
+  <section id="process" class="pad">
+    <div class="head">
+      <div><span class="mono tag rv">04 / Process</span><h2 class="rv d1">How I build</h2></div>
+      <p class="rv d2">The same three steps on every project, from the FYP to the Pi tools.</p>
+    </div>
+    <div class="steps">
+      <article class="rv"><span class="num">01</span><h3>Plan on paper</h3><p>Wireframes in Figma and system diagrams in Draw.io before any code. Kinetic Vault had both before the first commit.</p></article>
+      <article class="rv d1"><span class="num">02</span><h3>Build small, test real</h3><p>Small working pieces, tested on the real hardware. A relay that clicks and a lock that opens beats a simulator.</p></article>
+      <article class="rv d2"><span class="num">03</span><h3>Secure and document</h3><p>OAuth instead of home-made logins, least exposure on the network, and notes that someone else can follow.</p></article>
     </div>
   </section>
 
+  <section id="contact" class="pad">
+    <span class="mono tag rv">05 / Contact</span>
+    <h2 class="rv d1">Let's talk.</h2>
+    <div class="mail rv d2">
+      <a class="big" href="mailto:muizudesu@gmail.com">muizudesu@gmail.com</a>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <div class="links rv d3">
+      <a href="tel:+60137877998"><span>Phone</span><span>+60 13-787 7998</span></a>
+      <a href="https://github.com/Mueez-78" rel="noopener"><span>GitHub</span><span>Mueez-78 ↗</span></a>
+      <a href="https://linkedin.com/in/mueez06" rel="noopener"><span>LinkedIn</span><span>mueez06 ↗</span></a>
+    </div>
+  </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>© 2026 Muhammad Muizuddin Bin Elias</span>
-    <span>Kuala Lumpur, Malaysia</span>
-  </div>
+  <span>© 2026 Muhammad Muizuddin Bin Elias</span>
+  <span>Kuala Lumpur, Malaysia</span>
 </footer>
-
-<script>
-(function () {
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* theme toggle */
-  $('#theme').addEventListener('click', function () {
-    var root = document.documentElement;
-    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    root.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
-  });
-
-  /* scroll reveal */
-  if ('IntersectionObserver' in window && !still) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: .12 });
-    $$('.rv').forEach(function (el) { io.observe(el); });
-  } else { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }
-
-  /* nav highlight + progress bar */
-  var links = $$('nav a'), secs = links.map(function (a) { return $(a.getAttribute('href')); });
-  var bar = $('#progress');
-  function onScroll() {
-    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
-    var y = h.scrollTop + 140, cur = -1;
-    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
-    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
-  }
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  /* rotating word */
-  var words = ['web apps', 'IoT devices', 'home-network tools', 'things that need securing'], wi = 0, w = $('#word');
-  if (!still) setInterval(function () {
-    w.classList.add('out');
-    setTimeout(function () { wi = (wi + 1) % words.length; w.textContent = words[wi]; w.classList.remove('out'); }, 350);
-  }, 3000);
-
-  /* photo gallery */
-  var imgs = $$('#gallery img'), dots = $('#dots'), cap = $('#cap'), gi = 0, timer;
-  imgs.forEach(function (_, i) {
-    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i + 1));
-    b.addEventListener('click', function () { show(i); restart(); }); dots.appendChild(b);
-  });
-  function show(i) {
-    gi = (i + imgs.length) % imgs.length;
-    imgs.forEach(function (im, k) { im.classList.toggle('on', k === gi); if (k === gi) im.loading = 'eager'; });
-    $$('button', dots).forEach(function (b, k) { b.setAttribute('aria-current', k === gi); });
-    cap.textContent = imgs[gi].dataset.cap;
-  }
-  function restart() { clearInterval(timer); if (!still) timer = setInterval(function () { show(gi + 1); }, 5000); }
-  show(0); restart();
-  var g = $('#gallery');
-  g.addEventListener('mouseenter', function () { clearInterval(timer); });
-  g.addEventListener('mouseleave', restart);
-  var sx = 0;
-  g.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
-  g.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { show(gi + (d < 0 ? 1 : -1)); restart(); } });
-
-  /* Kuala Lumpur clock */
-  var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-  var clock = $('#clock');
-  (function tick() { clock.textContent = fmt.format(new Date()) + ' MYT'; setTimeout(tick, 1000); })();
-
-  /* project filter */
-  var fb = $$('.filters button'), cards = $$('.card');
-  fb.forEach(function (b) {
-    b.addEventListener('click', function () {
-      fb.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      cards.forEach(function (c) {
-        c.classList.toggle('hide', b.dataset.f !== 'all' && c.dataset.cat.split(' ').indexOf(b.dataset.f) < 0);
-      });
-    });
-  });
-
-  /* latest GitHub activity (public API, fails quietly) */
-  function ago(d) {
-    var s = (Date.now() - new Date(d)) / 1000;
-    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
-    if (s < 86400) return Math.round(s / 3600) + ' h ago';
-    if (s < 2592000) return Math.round(s / 86400) + ' days ago';
-    return Math.round(s / 2592000) + ' months ago';
-  }
-  var gh = $('#gh');
-  fetch('https://api.github.com/users/Mueez-78/repos?sort=pushed&per_page=1')
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (a) {
-      if (!a.length) throw 0;
-      var l = document.createElement('a'); l.href = a[0].html_url; l.rel = 'noopener'; l.textContent = a[0].name;
-      gh.textContent = ''; gh.appendChild(l); gh.appendChild(document.createTextNode(' · pushed ' + ago(a[0].pushed_at)));
-    })
-    .catch(function () { gh.innerHTML = '<a href="https://github.com/Mueez-78" rel="noopener">github.com/Mueez-78</a>'; });
-})();
-</script>
 </body>
 </html>
