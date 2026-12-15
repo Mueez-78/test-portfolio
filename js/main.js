@@ -39,7 +39,7 @@
   var lead = 0, root = document.documentElement;
   var ov = $('#intro');
   if (ov && root.classList.contains('intro-on') && !still) {
-    lead = 2300;
+    lead = 3300;
     try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
     var tls = $$('.tl', ov), nm = $('.nm', ov), line1 = $('span', tls[0]);
     var spans = $$('h1.big > span'), timers = [], over = false;
@@ -52,18 +52,18 @@
       if (over) return; over = true;
       timers.forEach(clearTimeout);
       ov.classList.add('off');
-      spans.forEach(function (s, i) { at(i * 260, function () { s.classList.add('go'); if (cur.parentNode) cur.parentNode.removeChild(cur); s.appendChild(cur); }); });
-      at(spans.length * 260 + 800, function () {
+      spans.forEach(function (s, i) { at(i * 380, function () { s.classList.add('go'); if (cur.parentNode) cur.parentNode.removeChild(cur); s.appendChild(cur); }); });
+      at(spans.length * 380 + 900, function () {
         if (cur.parentNode) cur.parentNode.removeChild(cur);
         root.classList.remove('intro-on');
       });
     };
-    typeInto(line1, 'Initializing portfolio…', 250, 26);
-    at(1000, function () { tls[0].lastChild.style.display = 'none'; tls[1].textContent = 'Loading developer profile…'; });
-    at(1350, function () { tls[2].textContent = 'Access granted.'; tls[2].style.color = 'var(--accent)'; });
-    at(1750, function () { ov.classList.add('named'); });
-    typeInto(nm, 'MUIZUDDIN', 1750, 45);
-    at(2300, finish);
+    typeInto(line1, 'Initializing portfolio…', 350, 38);
+    at(1450, function () { tls[0].lastChild.style.display = 'none'; tls[1].textContent = 'Loading developer profile…'; });
+    at(1950, function () { tls[2].textContent = 'Access granted.'; tls[2].style.color = 'var(--accent)'; });
+    at(2500, function () { ov.classList.add('named'); });
+    typeInto(nm, 'MUIZUDDIN', 2500, 65);
+    at(3300, finish);
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { finish(); }, { once: true, passive: true, capture: true }); });
     window.__finish = finish;
   }

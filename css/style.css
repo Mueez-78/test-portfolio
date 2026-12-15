@@ -93,7 +93,6 @@ h1.big .acc { color: var(--accent); }
 .strip .k { display: block; color: var(--muted); margin-bottom: .2rem; }
 .strip .v { display: block; margin: 0; padding: 0; list-style: none; font-size: .98rem; line-height: 1.45; }
 .strip .st { display: flex; align-items: flex-start; gap: .7rem; }
-.strip .st .pulse { flex: none; margin: .43rem 0 0; }
 .strip .pulse::after { display: none; }
 .pulse { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); margin-right: .55rem; position: relative; }
 .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: ping 2s infinite; }
@@ -277,7 +276,7 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
 
 /* opening sequence: first visit per session only (see js/gate.js) */
 .intro { display: none; }
-html.intro-on .intro { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; background: var(--bg); padding: 0 clamp(1.2rem, 4vw, 4rem); transition: opacity .45s ease; }
+html.intro-on .intro { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; background: var(--bg); padding: 0 clamp(1.2rem, 4vw, 4rem); transition: opacity .6s ease; }
 html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 .intro .term { font: 400 clamp(.9rem, 2.4vw, 1.05rem)/1.9 var(--mono); color: var(--muted); min-height: 8rem; }
 .intro .tl { min-height: 1.9em; }
@@ -287,7 +286,7 @@ html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 .intro.named .tl { display: none; }
 .intro.named .nm { display: block; }
 .intro .nm .caret { height: .8em; width: .07em; vertical-align: -.02em; }
-html.intro-on h1.big span { opacity: 0; transform: translateY(38%); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); white-space: nowrap; }
+html.intro-on h1.big span { opacity: 0; transform: translateY(38%); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); white-space: nowrap; }
 html.intro-on h1.big span.go { opacity: 1; transform: none; }
 h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align: -.02em; }
 
