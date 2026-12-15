@@ -204,7 +204,8 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
   .hero { grid-template-columns: 1fr; padding-top: 5.5rem; gap: 2.4rem; }
   .frame { justify-self: start; width: min(100%, 20rem); margin-left: .8rem; }
   .badge-fyp { left: -.8rem; }
-  .rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rail article.rv { transform: none; }
   .rail article { scroll-snap-align: start; min-height: 20rem; }
   .row { grid-template-columns: 2.4rem 1fr 1.5rem; }
   .row .kinds, .row .yr { display: none; }
