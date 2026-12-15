@@ -1,0 +1,2 @@
+/* Without JavaScript nothing waits for a scroll reveal. */
+.rv { opacity: 1; transform: none; }

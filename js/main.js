@@ -4,13 +4,33 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* scroll reveal */
+  /* scroll reveal: once only. An element is revealed the first time it enters
+     the viewport and keeps that state. Anything the viewport has already moved
+     past (fast scroll, menu jump, anchor link) is revealed too, so nothing is
+     ever left hidden above the reader. */
+  var pending = $$('.rv');
+  function reveal(el) { el.classList.add('in'); }
   if ('IntersectionObserver' in window && !still) {
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      es.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+      pending = pending.filter(function (el) { return !el.classList.contains('in'); });
     }, { threshold: 0.12 });
-    $$('.rv').forEach(function (el) { io.observe(el); });
-  } else { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }
+    pending.forEach(function (el) { io.observe(el); });
+    var queued = false;
+    var sweep = function () {
+      queued = false;
+      pending = pending.filter(function (el) {
+        if (el.classList.contains('in')) return false;
+        if (el.getBoundingClientRect().bottom <= 0) { reveal(el); io.unobserve(el); return false; }
+        return true;
+      });
+    };
+    var queue = function () { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('hashchange', queue);
+    addEventListener('resize', queue);
+    addEventListener('load', queue);
+  } else { pending.forEach(reveal); }
 
   /* active section in sidebar */
   var links = $$('.side nav a');
