@@ -4,29 +4,26 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* one soft reveal per content block */
+  /* scroll reveal */
   if ('IntersectionObserver' in window && !still) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.12 });
     $$('.rv').forEach(function (el) { io.observe(el); });
   } else { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }
 
   /* active section in sidebar */
   var links = $$('.side nav a');
   var secs = links.map(function (a) { return $(a.getAttribute('href')); });
-  var ticking = false;
   function spy() {
     var y = window.scrollY + window.innerHeight * 0.35, cur = -1;
     secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
     links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
-    ticking = false;
   }
-  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
-  spy();
+  addEventListener('scroll', spy, { passive: true }); spy();
 
-  /* dialogs */
-  function hidePeek() { peek.classList.remove('show'); }
+  /* dialogs: open, close, backdrop click */
+  function closeDlg(d) { if (d.open) d.close(); }
   $$('[data-open]').forEach(function (b) {
     b.addEventListener('click', function () {
       var d = document.getElementById(b.dataset.open);
@@ -34,22 +31,25 @@
     });
   });
   $$('dialog').forEach(function (d) {
-    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) closeDlg(d); });
   });
   $$('[data-close]').forEach(function (b) {
-    b.addEventListener('click', function () { b.closest('dialog').close(); });
+    b.addEventListener('click', function () { closeDlg(b.closest('dialog')); });
   });
 
-  /* cursor preview on project rows (fine pointers only, transform-driven) */
-  var peek = $('#peek'), px = 0, py = 0, raf = 0;
-  function place() { peek.style.transform = 'translate3d(' + (px + 24) + 'px,' + (py - 70) + 'px,0)'; raf = 0; }
+  /* hover preview that follows the cursor (fine pointers only) */
+  var peek = $('#peek');
+  function hidePeek() { peek.classList.remove('show'); }
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
     $$('.row').forEach(function (r) {
-      r.addEventListener('mouseenter', function () { peek.style.backgroundImage = 'url(' + r.dataset.img + ')'; peek.classList.add('show'); });
-      r.addEventListener('mousemove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(place); });
+      r.addEventListener('mouseenter', function () {
+        peek.style.backgroundImage = 'url(' + r.dataset.img + ')'; peek.classList.add('show');
+      });
+      r.addEventListener('mousemove', function (e) {
+        peek.style.left = e.clientX + 'px'; peek.style.top = e.clientY - 20 + 'px';
+      });
       r.addEventListener('mouseleave', hidePeek);
     });
-    addEventListener('scroll', hidePeek, { passive: true });
   }
 
   /* project filter */
@@ -63,65 +63,47 @@
     });
   });
 
-  /* photo gallery: autoplay with a progress line, pauses when hovered, focused,
-     off-screen or in a background tab; arrows and swipe always work */
-  var imgs = $$('#gallery .stage img'), cap = $('#cap'), count = $('#count'), bar = $('#bar');
-  var gi = 0, timer = 0, DUR = 6000, paused = false, inView = true;
+  /* photo gallery */
+  var imgs = $$('#gallery .stage img'), dots = $('#dots'), cap = $('#cap'), gi = 0, timer;
+  imgs.forEach(function (_, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (i + 1));
+    b.addEventListener('click', function () { show(i); restart(); }); dots.appendChild(b);
+  });
   function show(i) {
     gi = (i + imgs.length) % imgs.length;
     imgs.forEach(function (im, k) { im.classList.toggle('on', k === gi); if (k === gi) im.loading = 'eager'; });
+    $$('button', dots).forEach(function (b, k) { b.setAttribute('aria-current', String(k === gi)); });
     cap.textContent = imgs[gi].dataset.cap;
-    count.textContent = '0' + (gi + 1);
   }
-  function stop() { clearTimeout(timer); bar.classList.remove('run'); }
-  function play() {
-    stop();
-    if (still || paused || !inView || document.hidden) return;
-    void bar.offsetWidth;
-    bar.style.setProperty('--dur', DUR + 'ms'); bar.classList.add('run');
-    timer = setTimeout(function () { show(gi + 1); play(); }, DUR);
-  }
-  show(0); play();
-  $('#prev').addEventListener('click', function () { show(gi - 1); play(); });
-  $('#next').addEventListener('click', function () { show(gi + 1); play(); });
+  function restart() { clearInterval(timer); if (!still) timer = setInterval(function () { show(gi + 1); }, 5000); }
+  show(0); restart();
   var g = $('#gallery'), sx = 0;
-  g.addEventListener('mouseenter', function () { paused = true; stop(); });
-  g.addEventListener('mouseleave', function () { paused = false; play(); });
-  g.addEventListener('focusin', function () { paused = true; stop(); });
-  g.addEventListener('focusout', function () { paused = false; play(); });
-  g.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') { show(gi - 1); play(); } else if (e.key === 'ArrowRight') { show(gi + 1); play(); }
-  });
+  g.addEventListener('mouseenter', function () { clearInterval(timer); });
+  g.addEventListener('mouseleave', restart);
   g.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
   g.addEventListener('touchend', function (e) {
     var d = e.changedTouches[0].clientX - sx;
-    if (Math.abs(d) > 40) { show(gi + (d < 0 ? 1 : -1)); play(); }
+    if (Math.abs(d) > 40) { show(gi + (d < 0 ? 1 : -1)); restart(); }
   });
-  document.addEventListener('visibilitychange', play);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; play(); }, { threshold: 0.3 }).observe(g);
-  }
 
-  /* Kuala Lumpur clock (sidebar shows hh:mm, strip shows seconds) */
-  var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  /* Kuala Lumpur clock */
+  var full = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   var clocks = $$('[data-clock]');
   (function tick() {
-    if (!document.hidden) {
-      var t = fmt.format(new Date());
-      clocks.forEach(function (c) { c.textContent = c.closest('.side') ? t.slice(0, 5) + ' MYT' : t + ' MYT'; });
-    }
+    var t = full.format(new Date());
+    clocks.forEach(function (c) { c.textContent = c.closest('.side') ? t.slice(0, 5) + ' MYT' : t + ' MYT'; });
     setTimeout(tick, 1000);
   })();
 
   /* copy email */
-  var copy = $('#copy'), addr = $('.mail a.big').textContent.trim();
+  var copy = $('#copy');
   copy.addEventListener('click', function () {
-    var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1800); };
-    if (navigator.clipboard) navigator.clipboard.writeText(addr).then(done, function () { location.href = 'mailto:' + addr; });
-    else location.href = 'mailto:' + addr;
+    var done = function () { copy.textContent = 'Copied ✓'; setTimeout(function () { copy.textContent = 'Copy'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText('muizudesu@gmail.com').then(done, function () { location.href = 'mailto:muizudesu@gmail.com'; });
+    else location.href = 'mailto:muizudesu@gmail.com';
   });
 
-  /* latest GitHub push (public API; fails quietly to a plain link) */
+  /* latest GitHub push (public API; fails quietly) */
   function ago(d) {
     var s = (Date.now() - new Date(d)) / 1000;
     if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
