@@ -87,11 +87,13 @@ h1.big .acc { color: var(--accent); }
 .dots button[aria-current="true"] { background: var(--accent); border-color: var(--accent); }
 .badge-fyp { position: absolute; z-index: 4; top: 1rem; left: -1.6rem; background: var(--warm); color: #1a0d03; padding: .35rem .7rem; font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 
-.strip { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--panel); }
+.strip { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); background: var(--panel); }
 .strip > div { padding: 1.1rem clamp(1rem, 3vw, 2.2rem); min-width: 0; }
 .strip > div + div { border-left: 1px solid var(--line); }
 .strip .k { display: block; color: var(--muted); margin-bottom: .2rem; }
-.strip .v { display: block; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip .v { display: block; font-size: .98rem; }
+.strip .s { display: block; color: var(--muted); font-size: .85rem; margin-left: 1.1rem; }
+.strip .pulse::after { display: none; }
 .pulse { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); margin-right: .55rem; position: relative; }
 .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: ping 2s infinite; }
 @keyframes ping { to { transform: scale(3.4); opacity: 0; } }

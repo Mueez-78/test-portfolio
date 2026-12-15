@@ -149,26 +149,4 @@
     else location.href = 'mailto:muizudesu@gmail.com';
   });
 
-  /* latest GitHub push (public API; fails quietly) */
-  function ago(d) {
-    var s = (Date.now() - new Date(d)) / 1000;
-    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
-    if (s < 86400) return Math.round(s / 3600) + ' h ago';
-    if (s < 2592000) return Math.round(s / 86400) + ' days ago';
-    return Math.round(s / 2592000) + ' months ago';
-  }
-  var gh = $('#gh');
-  function fallback() {
-    gh.textContent = '';
-    var a = document.createElement('a'); a.href = 'https://github.com/Mueez-78'; a.rel = 'noopener'; a.textContent = 'github.com/Mueez-78';
-    gh.appendChild(a);
-  }
-  fetch('https://api.github.com/users/Mueez-78/repos?sort=pushed&per_page=1')
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (a) {
-      if (!a.length) throw 0;
-      var l = document.createElement('a'); l.href = a[0].html_url; l.rel = 'noopener'; l.textContent = a[0].name;
-      gh.textContent = ''; gh.appendChild(l); gh.appendChild(document.createTextNode(' · pushed ' + ago(a[0].pushed_at)));
-    })
-    .catch(fallback);
 })();
