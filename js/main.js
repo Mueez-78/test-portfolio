@@ -37,7 +37,7 @@
      the tab is hidden. */
   var tw = $('#typed');
   if (tw && !still) {
-    var words = ['Web Development', 'IoT Engineering', 'Cybersecurity', 'Software Engineering'];
+    var words = ['Software Development', 'IoT Engineering', 'Cybersecurity', 'Network Security'];
     var wi = 0, ci = 0, del = false, tid = 0;
     tw.textContent = '';
     var tick = function () {
