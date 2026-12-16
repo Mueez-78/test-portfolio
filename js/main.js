@@ -114,10 +114,10 @@
     cyber: { title: 'CYBER-TERMINAL // AUTHORIZATION', apply: 2750, end: 3150, lines: [
       [450, 'root@muiz:~$', './cyber_mode.sh', 'cmd', 30], [850, '[ INIT ]', 'Initializing cyber environment...', 'ok', 8],
       [1100, '[ LOAD ]', 'Loading security interface...', 'ok', 8], [1350, '[ AUTH ]', 'Verifying mode authorization...', 'ok', 8],
-      [1650, '[ OK ]', 'Authorization accepted.', 'ok', 8], [1900, '', 'ACCESS GRANTED', 'fin', 22], [2250, '', 'CYBER MODE ACTIVATED', 'fin', 18]] },
+      [1650, '[ OK ]', 'Authorization accepted.', 'ok', 8], [1900, '[ ACCESS GRANTED ]', '', 'ok grant', 22], [2250, '[ OK ]', 'CYBER MODE ACTIVATED', 'ok', 18]] },
     dev: { title: 'DEV-TERMINAL // ENVIRONMENT', apply: 1750, end: 2150, lines: [
       [300, 'root@muiz:~$', './developer_mode.sh', 'cmd', 25], [700, '[ INIT ]', 'Restoring developer environment...', 'ok', 8],
-      [1000, '[ OK ]', 'Developer interface restored.', 'ok', 8], [1250, '', 'DEVELOPER MODE ACTIVATED', 'fin', 18]] }
+      [1000, '[ OK ]', 'Developer interface restored.', 'ok', 8], [1250, '[ OK ]', 'DEVELOPER MODE ACTIVATED', 'ok', 18]] }
   };
   var runSwitch = function (toCyber) {
     var sc = SCRIPTS[toCyber ? 'cyber' : 'dev'], tb = [], cur = document.createElement('i'), done = false;

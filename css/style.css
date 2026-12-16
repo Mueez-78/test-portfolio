@@ -327,8 +327,13 @@ html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 .ts[data-tone="cyber"] { --ts-bg: rgba(16,15,16,.94); --panel: #191516; --panel-2: #211416; --line: #472326; --text: #f5eeee; --muted: #c1afaf; --accent: #ff4545; }
 .ts .tw { animation-delay: .15s; }
 .ts .body { min-height: 11rem; }
-.ts .tl.fin { padding: .5rem 0 0; text-indent: 0; font: 700 clamp(1.7rem, 7vw, 2.6rem)/1.02 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--accent); }
-.ts .tl.fin + .tl.fin { padding-top: .15rem; color: var(--text); }
+.ts .bar i { width: .6rem; height: .6rem; border: 0; opacity: 1; background: #ff5f57; }
+.ts .bar i:nth-child(2) { background: #febc2e; }
+.ts .bar i:nth-child(3) { background: #3b82f6; }
+.ts .tl.ok { padding-left: 9ch; text-indent: -9ch; }
+.ts .tl.ok b { display: inline-block; min-width: 8ch; text-indent: 0; }
+.ts .tl.grant b { animation: tsblink 1.3s ease-in-out infinite; }
+@keyframes tsblink { 50% { opacity: .35; } }
 html.intro-on h1.big span { opacity: 0; transform: translateY(38%); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); white-space: nowrap; }
 html.intro-on h1.big span.go { opacity: 1; transform: none; }
 h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align: -.02em; }
