@@ -329,7 +329,7 @@ html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 .ts .body { min-height: 11rem; }
 .ts .bar i { width: .6rem; height: .6rem; border: 0; opacity: 1; background: #ff5f57; }
 .ts .bar i:nth-child(2) { background: #febc2e; }
-.ts .bar i:nth-child(3) { background: #3b82f6; }
+.ts .bar i:nth-child(3) { background: #28c840; }
 .ts .tl.ok { padding-left: 9ch; text-indent: -9ch; }
 .ts .tl.ok b { display: inline-block; min-width: 8ch; text-indent: 0; }
 .ts .tl.grant b { animation: tsblink 1.3s ease-in-out infinite; }
