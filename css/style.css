@@ -176,6 +176,8 @@ p.body { margin-bottom: 1rem; }
 .facts div:nth-last-child(-n+2) { border-bottom: 0; }
 .facts strong { display: block; font: 700 2.4rem/1 var(--display); }
 .facts span { font-size: .85rem; color: var(--light-muted); }
+.facts strong, .facts span { transition: opacity .35s ease; }
+.facts .scr { opacity: .55; }
 #about { --px: clamp(1.2rem, 4vw, 4rem); padding-bottom: 0; }
 .cats { margin-top: clamp(3rem, 6vw, 5rem); }
 .band { margin-inline: calc(var(--px) * -1); padding: clamp(2.5rem, 6vw, 4.5rem) var(--px); }

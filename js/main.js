@@ -162,6 +162,60 @@
     });
   });
 
+  /* About stats: a short "system reading" before the real values settle in.
+     The real text is in the HTML (no-JS, reduced motion and search engines see
+     it). With motion allowed, the values are scrambled until the block first
+     scrolls into view, then each card settles on its final text. Plays once. */
+  var facts = $('.facts');
+  if (facts && !still && 'IntersectionObserver' in window) {
+    var cards = $$('div', facts).map(function (d) {
+      var v = $('strong', d), t = $('span', d), sr = document.createElement('span');
+      sr.className = 'sr-only'; sr.textContent = v.textContent + ' ' + t.textContent; d.appendChild(sr);
+      v.setAttribute('aria-hidden', 'true'); t.setAttribute('aria-hidden', 'true');
+      return { d: d, v: v, t: t, sr: sr, fv: v.textContent, ft: t.textContent };
+    });
+    var digit = function () { return String(Math.floor(Math.random() * 10)); };
+    var letter = function () { return String.fromCharCode(65 + Math.floor(Math.random() * 26)); };
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var gens = [
+      { v: digit, t: ['counting projects', 'reading work log', 'indexing builds'] },
+      { v: digit, t: ['detecting boards...', 'ESP32 · ESP8266', 'Pi · Pi Zero', 'loading hardware'] },
+      { v: function () { return String(1000 + Math.floor(Math.random() * 2000)); }, t: ['reading showcase', 'FYP 2026', 'checking record'] },
+      { v: function () { return letter() + letter() + ' · ' + letter() + letter(); }, t: ['reading languages', 'loading profile', 'language check'] }
+    ];
+    var ftimers = [], fdone = false;
+    var scramble = function (i) { var c = cards[i], g = gens[i]; c.v.textContent = g.v(); c.t.textContent = pick(g.t); };
+    cards.forEach(function (c, i) {
+      c.d.style.height = c.d.offsetHeight + 'px'; c.d.style.overflow = 'hidden'; /* no layout shift while text changes */
+      c.v.classList.add('scr'); c.t.classList.add('scr'); scramble(i);
+    });
+    var settle = function (i) {
+      var c = cards[i];
+      c.v.textContent = c.fv; c.t.textContent = c.ft;
+      c.v.classList.remove('scr'); c.t.classList.remove('scr');
+      c.v.removeAttribute('aria-hidden'); c.t.removeAttribute('aria-hidden');
+      if (c.sr.parentNode) c.sr.parentNode.removeChild(c.sr);
+      c.d.style.height = ''; c.d.style.overflow = '';
+    };
+    var run = function () {
+      if (fdone) return; fdone = true;
+      cards.forEach(function (c, i) {
+        var stop = 1300 + i * 220, n = 0;
+        var tick = setInterval(function () {
+          n++; c.v.textContent = gens[i].v();
+          if (n % 3 === 0) c.t.textContent = pick(gens[i].t);
+        }, 70);
+        ftimers.push(tick);
+        ftimers.push(setTimeout(function () { clearInterval(tick); settle(i); }, stop));
+      });
+    };
+    var fio = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { fio.disconnect(); run(); }
+    }, { threshold: 0.5 });
+    fio.observe(facts);
+    addEventListener('pagehide', function () { fio.disconnect(); ftimers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); });
+  }
+
   /* hero typewriter: the first phrase is already in the HTML, so reduced motion
      and no-JS keep a stable phrase. The loop runs on one timer and pauses while
      the tab is hidden. */
