@@ -327,9 +327,9 @@ html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 .ts[data-tone="cyber"] { --ts-bg: rgba(16,15,16,.94); --panel: #191516; --panel-2: #211416; --line: #472326; --text: #f5eeee; --muted: #c1afaf; --accent: #ff4545; }
 .ts .tw { animation-delay: .15s; }
 .ts .body { min-height: 11rem; }
-.ts .bar i { width: .6rem; height: .6rem; border: 0; opacity: 1; background: #ff5f57; }
-.ts .bar i:nth-child(2) { background: #febc2e; }
-.ts .bar i:nth-child(3) { background: #28c840; }
+:is(.intro, .ts) .bar i { width: .6rem; height: .6rem; border: 0; opacity: 1; background: #ff5f57; }
+:is(.intro, .ts) .bar i:nth-child(2) { background: #febc2e; }
+:is(.intro, .ts) .bar i:nth-child(3) { background: #28c840; }
 .ts .tl.ok { padding-left: 9ch; text-indent: -9ch; }
 .ts .tl.ok b { display: inline-block; min-width: 8ch; text-indent: 0; }
 .ts .tl.grant b { animation: tsblink 1.3s ease-in-out infinite; }
