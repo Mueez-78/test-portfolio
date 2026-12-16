@@ -122,7 +122,8 @@
   var runSwitch = function (toCyber) {
     var sc = SCRIPTS[toCyber ? 'cyber' : 'dev'], tb = [], cur = document.createElement('i'), done = false;
     var body = $('.body', ts);
-    var at = function (ms, fn) { tb.push(setTimeout(fn, ms)); };
+    var SLOW = 1.35; /* stretch the whole script a little */
+    var at = function (ms, fn) { tb.push(setTimeout(fn, ms * SLOW)); };
     var finish = function () {
       if (done) return; done = true;
       tb.forEach(clearTimeout);
