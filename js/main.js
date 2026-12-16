@@ -100,13 +100,64 @@
     if (m) m.setAttribute('content', cyber ? '#100f10' : '#0a0c0b');
   };
   paint();
+  var applyTheme = function (cyber) {
+    if (!still) { root.classList.add('theme-fade'); setTimeout(function () { root.classList.remove('theme-fade'); }, 350); }
+    if (cyber) root.setAttribute('data-theme', 'cyber'); else root.removeAttribute('data-theme');
+    try { localStorage.setItem('theme', cyber ? 'cyber' : 'dev'); } catch (e) {}
+    paint();
+  };
+  /* Switching plays a short terminal animation first (visual only, no real
+     operations). The theme and localStorage change only when it completes, so
+     an interrupted animation never saves a half-switched state. */
+  var ts = $('#ts'), tsBusy = false;
+  var SCRIPTS = {
+    cyber: { title: 'CYBER-TERMINAL // AUTHORIZATION', apply: 2750, end: 3150, lines: [
+      [450, 'root@muiz:~$', './cyber_mode.sh', 'cmd', 30], [850, '[ INIT ]', 'Initializing cyber environment...', 'ok', 8],
+      [1100, '[ LOAD ]', 'Loading security interface...', 'ok', 8], [1350, '[ AUTH ]', 'Verifying mode authorization...', 'ok', 8],
+      [1650, '[ OK ]', 'Authorization accepted.', 'ok', 8], [1900, '', 'ACCESS GRANTED', 'fin', 22], [2250, '', 'CYBER MODE ACTIVATED', 'fin', 18]] },
+    dev: { title: 'DEV-TERMINAL // ENVIRONMENT', apply: 1750, end: 2150, lines: [
+      [300, 'root@muiz:~$', './developer_mode.sh', 'cmd', 25], [700, '[ INIT ]', 'Restoring developer environment...', 'ok', 8],
+      [1000, '[ OK ]', 'Developer interface restored.', 'ok', 8], [1250, '', 'DEVELOPER MODE ACTIVATED', 'fin', 18]] }
+  };
+  var runSwitch = function (toCyber) {
+    var sc = SCRIPTS[toCyber ? 'cyber' : 'dev'], tb = [], cur = document.createElement('i'), done = false;
+    var body = $('.body', ts);
+    var at = function (ms, fn) { tb.push(setTimeout(fn, ms)); };
+    var finish = function () {
+      if (done) return; done = true;
+      tb.forEach(clearTimeout);
+      if (cur.parentNode) cur.parentNode.removeChild(cur);
+      ts.classList.remove('on', 'out'); body.textContent = ''; tsBusy = false;
+      if ((root.getAttribute('data-theme') === 'cyber') !== toCyber) applyTheme(toCyber);
+    };
+    try {
+      ts.setAttribute('data-tone', toCyber ? 'cyber' : 'dev');
+      $('.bar span', ts).textContent = sc.title;
+      cur.className = 'caret'; body.textContent = '';
+      ts.classList.remove('out'); ts.classList.add('on');
+      sc.lines.forEach(function (L) {
+        var x = document.createElement('span');
+        at(L[0], function () {
+          var row = document.createElement('div'); row.className = 'tl ' + L[3];
+          if (L[1]) { var t = document.createElement('b'); t.textContent = L[1]; row.appendChild(t); }
+          row.appendChild(x); row.appendChild(cur); body.appendChild(row);
+        });
+        for (var i = 1; i <= L[2].length; i++) (function (n) { at(L[0] + n * L[4], function () { x.textContent = L[2].slice(0, n); }); })(i);
+      });
+      at(sc.apply, function () { applyTheme(toCyber); ts.classList.add('out'); });
+      at(sc.end, finish);
+      at(6000, finish);
+    } catch (e) { finish(); }
+  };
   tbtns.forEach(function (b) {
     b.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'cyber' ? null : 'cyber';
-      if (!still) { root.classList.add('theme-fade'); setTimeout(function () { root.classList.remove('theme-fade'); }, 350); }
-      if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme');
-      try { localStorage.setItem('theme', next ? 'cyber' : 'dev'); } catch (e) {}
-      paint();
+      if (tsBusy) return;
+      var toCyber = root.getAttribute('data-theme') !== 'cyber';
+      var dlg = b.closest('dialog');
+      if (dlg && dlg.open) dlg.close();
+      if (still || !ts) { applyTheme(toCyber); return; }
+      tsBusy = true;
+      runSwitch(toCyber);
     });
   });
 
