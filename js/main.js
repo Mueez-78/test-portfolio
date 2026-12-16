@@ -33,39 +33,57 @@
   } else { pending.forEach(reveal); }
 
 
-  /* opening sequence (first visit per session): terminal lines, then the name,
-     then the three headline lines rise in one after another. Skippable with a
+  /* opening sequence (first visit per session): a terminal window "boots" with
+     purely visual messages, the name types in, then the three headline lines rise
+     in one after another. Nothing here is a real operation. Skippable with a
      click, key or scroll. js/gate.js has already hidden the headline. */
   var lead = 0, root = document.documentElement;
   var ov = $('#intro');
   if (ov && root.classList.contains('intro-on') && !still) {
-    lead = 3300;
+    lead = 4400;
     try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
-    var tls = $$('.tl', ov), nm = $('.nm', ov), line1 = $('span', tls[0]);
+    var body = $('.body', ov), nm = $('.nm', ov);
     var spans = $$('h1.big > span'), timers = [], over = false;
     var cur = document.createElement('i'); cur.className = 'caret';
     var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
     var typeInto = function (el, text, start, step) {
       for (var i = 1; i <= text.length; i++) (function (n) { at(start + n * step, function () { el.textContent = text.slice(0, n); }); })(i);
     };
+    /* add a line at time `when`; the cursor follows the line being typed */
+    var addLine = function (when, tag, text, cls, step) {
+      var x = document.createElement('span');
+      at(when, function () {
+        var row = document.createElement('div'); row.className = 'tl ' + cls;
+        var t = document.createElement('b'); t.textContent = tag;
+        row.appendChild(t); row.appendChild(x); row.appendChild(cur); body.appendChild(row);
+      });
+      typeInto(x, text, when, step);
+    };
+    var onSkip = function () { finish(); };
+    var evs = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
     var finish = function () {
       if (over) return; over = true;
       timers.forEach(clearTimeout);
+      evs.forEach(function (ev) { document.removeEventListener(ev, onSkip, true); });
       ov.classList.add('off');
-      spans.forEach(function (s, i) { at(i * 380, function () { s.classList.add('go'); if (cur.parentNode) cur.parentNode.removeChild(cur); s.appendChild(cur); }); });
-      at(spans.length * 380 + 900, function () {
+      spans.forEach(function (s, i) { at(i * 300, function () { s.classList.add('go'); if (cur.parentNode) cur.parentNode.removeChild(cur); s.appendChild(cur); }); });
+      at(spans.length * 300 + 900, function () {
         if (cur.parentNode) cur.parentNode.removeChild(cur);
         root.classList.remove('intro-on');
       });
     };
-    typeInto(line1, 'Initializing portfolio…', 350, 38);
-    at(1450, function () { tls[0].lastChild.style.display = 'none'; tls[1].textContent = 'Loading developer profile…'; });
-    at(1950, function () { tls[2].textContent = 'Access granted.'; tls[2].style.color = 'var(--accent)'; });
-    at(2500, function () { ov.classList.add('named'); });
-    typeInto(nm, 'MUIZUDDIN', 2500, 65);
-    at(3300, finish);
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { finish(); }, { once: true, passive: true, capture: true }); });
-    window.__finish = finish;
+    addLine(400, 'root@muiz:~$', './initialize.sh', 'cmd', 35);
+    addLine(1150, '[ OK ]', 'Initializing portfolio environment...', 'ok', 9);
+    addLine(1500, '[ OK ]', 'Loading developer profile...', 'ok', 9);
+    addLine(1850, '[ OK ]', 'Preparing software projects...', 'ok', 9);
+    addLine(2200, '[ OK ]', 'Loading IoT & embedded systems...', 'ok', 9);
+    addLine(2550, '[ OK ]', 'Initializing security modules...', 'ok', 9);
+    addLine(2950, '[ SUCCESS ]', 'Portfolio ready.', 'ok done', 20);
+    addLine(3450, 'root@muiz:~$', '', 'cmd', 1);
+    at(4000, function () { ov.classList.add('named'); });
+    typeInto(nm, 'MUIZUDDIN', 4000, 45);
+    at(4550, finish);
+    evs.forEach(function (ev) { document.addEventListener(ev, onSkip, { passive: true, capture: true }); });
   }
 
   /* colour theme: Developer Mode (default) or Cyber Mode. Only the data-theme
