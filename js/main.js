@@ -40,12 +40,12 @@
   var lead = 0, root = document.documentElement;
   var ov = $('#intro');
   if (ov && root.classList.contains('intro-on') && !still) {
-    lead = 4400;
+    lead = 4400 * 1.3;
     try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
     var body = $('.body', ov), nm = $('.nm', ov);
     var spans = $$('h1.big > span'), timers = [], over = false;
     var cur = document.createElement('i'); cur.className = 'caret';
-    var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var at = function (ms, fn) { timers.push(setTimeout(fn, ms * 1.3)); };
     var typeInto = function (el, text, start, step) {
       for (var i = 1; i <= text.length; i++) (function (n) { at(start + n * step, function () { el.textContent = text.slice(0, n); }); })(i);
     };
@@ -122,7 +122,7 @@
   var runSwitch = function (toCyber) {
     var sc = SCRIPTS[toCyber ? 'cyber' : 'dev'], tb = [], cur = document.createElement('i'), done = false;
     var body = $('.body', ts);
-    var SLOW = 1.35; /* stretch the whole script a little */
+    var SLOW = 1.75; /* stretch the whole script a little */
     var at = function (ms, fn) { tb.push(setTimeout(fn, ms * SLOW)); };
     var finish = function () {
       if (done) return; done = true;
