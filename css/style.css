@@ -213,6 +213,8 @@ p.body { margin-bottom: 1rem; }
 .win:hover .view, .view:focus-visible { color: var(--text); }
 .win:hover .view span { transform: translate(2px, -2px); }
 .win:hover { cursor: pointer; }
+#p-wb .shot img { width: auto; max-width: 100%; max-height: 32rem; margin-inline: auto; }
+#p-wb figcaption a { color: var(--accent); }
 #p-cert, #p-gh, #p-rt, #p-tc { width: min(44rem, calc(100% - 1.6rem)); }
 #p-cert h3, #p-gh h3, #p-rt h3, #p-tc h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
 #p-cert .dlg-top, #p-gh .dlg-top, #p-rt .dlg-top, #p-tc .dlg-top { margin-bottom: 0; }
