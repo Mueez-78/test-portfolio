@@ -266,6 +266,8 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
 @media (max-width: 62rem) {
   .learn li { grid-template-columns: 2.4rem 1fr; gap: .5rem 1rem; }
   .learn .kinds, .learn .lx { grid-column: 2; padding-top: 0; text-align: left; }
+  .learn li { gap: .3rem 1rem; padding-block: 1.1rem; }
+  .learn .kinds { font-size: .7rem; }
   .learn .view { margin: .2rem 0 0; }
   :root { --side: 0rem; }
   .side { display: none; }
