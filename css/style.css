@@ -375,3 +375,73 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .rv { opacity: 1; transform: none; }
   .caret { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Desktop refinements. Everything below applies only above the 62rem
+   breakpoint where the sidebar layout starts; the mobile layout
+   (max-width: 62rem and below) is not touched.
+--------------------------------------------------------------------------- */
+@media (min-width: 62.01rem) {
+  /* hero: headline scales with the content area so it never wraps mid-phrase */
+  .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4.5rem); }
+  h1.big { font-size: clamp(3.6rem, calc((100vw - var(--side)) * .115), 10rem); }
+  .hero p.lede { max-width: 36rem; }
+  .frame { width: min(100%, clamp(21rem, 26vw, 30rem)); }
+  .strip > div { padding-inline: clamp(1.25rem, 3vw, 2.2rem); }
+  .strip > div:first-child { padding-left: clamp(1.2rem, 4vw, 4rem); }
+
+  /* focus: two by two on narrow desktops, four across from 84rem */
+  .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rail article:nth-child(3) { border-left: 0; }
+  .rail article:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .rail ul { margin-top: auto; }
+
+  /* work: fixed metadata columns so every row lines up */
+  .row { grid-template-columns: 3.2rem minmax(0, 1fr) 10.5rem 7.5rem 2rem; }
+  .row h3 { font-size: clamp(1.9rem, 3.4vw, 3.2rem); }
+  .row .kinds { text-align: left; }
+  .note { margin-top: 1.4rem; }
+
+  /* learning: same idea, wider description measure */
+  .learn li { grid-template-columns: 3.2rem minmax(0, 1fr) 16rem 9rem; }
+  .learn .kinds { text-align: right; }
+  .learn p { max-width: 42rem; }
+
+  /* about: statement across the top, biography and statistics side by side */
+  .about { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 6rem); row-gap: 0; }
+  .about { grid-template-rows: auto auto 1fr; }
+  .about > div:first-child { display: contents; }
+  .statement { grid-column: 1 / -1; max-width: 18em; font-size: clamp(2.2rem, 3.9vw, 3.6rem); margin-bottom: 1.8rem; }
+  .about p.body { grid-column: 1; max-width: 36rem; }
+  .about .facts { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+  .facts div { padding: 1.5rem; }
+  .facts strong { font-size: 3rem; }
+
+  /* education and experience */
+  .split { grid-template-columns: 6fr 7fr; }
+  .jobs li p { max-width: 36rem; }
+  .jobs li { padding: 1.4rem 0; }
+
+  /* events line up with the experience column above; showcase numeral a little smaller */
+  .evt { grid-template-columns: 6fr 7fr; column-gap: clamp(2.5rem, 6vw, 5rem); }
+  .evt h3 { margin-top: 1.3rem; }
+  .win .num { font-size: clamp(5rem, 9vw, 8.5rem); }
+
+  /* contact and footer */
+  .links { gap: 0 clamp(2rem, 3vw, 3rem); }
+  .links a { flex: 1 1 0; }
+  footer { padding-bottom: 1.8rem; }
+}
+
+@media (min-width: 84rem) {
+  .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rail article:nth-child(3) { border-left: 1px solid var(--line); }
+  .rail article:nth-child(n+3) { border-top: 0; }
+  .rail article { padding-inline: 1.3rem; }
+  .rail h3 { font-size: clamp(1.7rem, 2.1vw, 2.5rem); min-height: 1.9em; }
+}
+
+@media (min-width: 62.01rem) and (max-height: 42rem) {
+  .side { padding-block: 1rem; }
+  .side nav a { padding: .3rem 0; }
+}
