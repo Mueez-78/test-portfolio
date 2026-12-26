@@ -14,8 +14,9 @@
   /* Dot sizes and orbit radii in px. The satellites sit close to the centre dot
      while the pointer is still, then spread out and orbit as the pointer's
      speed (px/s) rises, up to MAXR. */
-  var BASE = { idle: 9, hover: 11, down: 7 }; /* resting distance from the pointer hotspot */
-  var MAXR = 22, V0 = 40, V1 = 1500, STILL = 200;
+  var BASE = { idle: 9, hover: 9, down: 8 }; /* resting distance from the pointer hotspot */
+  var OX = 5, OY = 9; /* orbit centre: the middle of the native arrow, relative to its hotspot */
+  var MAXR = 17, V0 = 40, V1 = 1500, STILL = 200;
 
   var el, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
   var px = 0, py = 0, lx = 0, ly = 0, started = false, lastMove = 0;
@@ -38,13 +39,16 @@
     var k = 1 - Math.pow(moving ? 0.0005 : 0.0001, dt);  /* returns a little slower than it opens */
     rad += (tr - rad) * k; spd += (tv - spd) * k;
     ang += spd * dt * TAU;
-    el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
+    /* once still, ease the angle to the resting arrangement so the dots regroup the same way every time */
+    var rest = Math.round(ang / TAU) * TAU;
+    if (!moving) ang += (rest - ang) * (1 - Math.pow(0.002, dt));
+    el.style.transform = 'translate3d(' + (px + OX) + 'px,' + (py + OY) + 'px,0)';
     for (var i = 0; i < 3; i++) {
       var a = ang + i * TAU / 3;
       sat[i].style.transform = 'translate3d(' + (Math.cos(a) * rad).toFixed(2) + 'px,' + (Math.sin(a) * rad).toFixed(2) + 'px,0)';
     }
     /* nothing left to animate: pause the loop until the next movement */
-    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05) raf = (cancelAnimationFrame(raf), 0);
+    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05 && Math.abs(rest - ang) < 0.01) raf = (cancelAnimationFrame(raf), 0);
   };
   var run = function () { if (!raf && active) { last = 0; raf = requestAnimationFrame(frame); } };
   var halt = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
