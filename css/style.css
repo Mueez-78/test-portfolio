@@ -450,3 +450,13 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 @media (min-width: 62.01rem) {
   :root[data-theme="cyber"] #contact h2 { font-size: clamp(3rem, 7.5vw, 6.5rem); line-height: .9; }
 }
+
+/* Desktop: Learning certificate links sit under the date/category metadata; the
+   FYP link sits on its own line, left-aligned with the description */
+@media (min-width: 62.01rem) {
+  .learn li { grid-template-columns: 3.2rem minmax(0, 1fr) 15.5rem; grid-template-rows: auto 1fr; row-gap: .35rem; }
+  .learn .lt { grid-column: 2; grid-row: 1 / span 2; }
+  .learn .kinds { grid-column: 3; grid-row: 1; text-align: left; }
+  .learn .lx { grid-column: 3; grid-row: 2; text-align: left; padding-top: 0; }
+  .win .view { display: block; width: fit-content; margin: 1.1rem 0 0; }
+}
