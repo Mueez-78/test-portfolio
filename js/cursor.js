@@ -11,29 +11,40 @@
   var INTERACTIVE = 'a[href], button, summary, [role="button"], [data-open], [data-close], [data-theme-toggle], .row, .win, .view';
   var FIELDS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
-  /* size in px, orbit radius in px, orbit speed in turns per second */
-  var STATE = {
-    idle: { dot: 7, r: 14, v: 1 / 3 },
-    hover: { dot: 9, r: 17, v: 1 / 2 },
-    down: { dot: 5, r: 11, v: 1 / 3 }
-  };
+  /* Dot sizes and orbit radii in px. The satellites sit close to the centre dot
+     while the pointer is still, then spread out and orbit as the pointer's
+     speed (px/s) rises, up to MAXR. */
+  var SIZE = { idle: 7, hover: 9, down: 5 };
+  var BASE = { idle: 7, hover: 9, down: 6 }; /* resting satellite distance */
+  var MAXR = 22, V0 = 40, V1 = 1500, STILL = 200;
 
   var el, dotEl, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
-  var px = 0, py = 0, started = false;
-  var dot = 7, rad = 14, spd = 1 / 3, ang = 0, last = 0;
+  var px = 0, py = 0, lx = 0, ly = 0, started = false, lastMove = 0;
+  var dot = 7, rad = 7, spd = 0, vel = 0, ang = 0, last = 0;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 
   var frame = function (now) {
     raf = requestAnimationFrame(frame);
     var dt = last ? Math.min(now - last, 64) / 1000 : 0; last = now;
-    var t = down ? STATE.down : hover ? STATE.hover : STATE.idle;
-    var k = 1 - Math.pow(0.0001, dt); /* frame-rate independent easing, about 90 ms to settle */
-    dot += (t.dot - dot) * k; rad += (t.r - rad) * k; spd += (t.v - spd) * k;
+    var key = down ? 'down' : hover ? 'hover' : 'idle';
+    var moving = now - lastMove < STILL;
+    /* pointer speed since the previous frame, smoothed to avoid jitter */
+    var inst = dt ? Math.hypot(px - lx, py - ly) / dt : 0; lx = px; ly = py;
+    vel += (inst - vel) * (1 - Math.pow(0.001, dt));
+    var t = moving ? clamp((vel - V0) / (V1 - V0)) : 0;
+    var base = BASE[key];
+    var tr = base + (MAXR - base) * Math.sqrt(t);      /* target orbit radius */
+    var tv = moving && t > 0 ? 0.35 + 1.25 * t : 0;     /* target turns per second */
+    var k = 1 - Math.pow(moving ? 0.0005 : 0.0001, dt);  /* returns a little slower than it opens */
+    dot += (SIZE[key] - dot) * k; rad += (tr - rad) * k; spd += (tv - spd) * k;
     ang += spd * dt * Math.PI * 2;
     el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
     dotEl.style.transform = 'scale(' + (dot / 7).toFixed(3) + ')';
     var cx = Math.cos(ang) * rad, cy = Math.sin(ang) * rad;
     sat[0].style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0)';
     sat[1].style.transform = 'translate3d(' + (-cx).toFixed(2) + 'px,' + (-cy).toFixed(2) + 'px,0)';
+    /* nothing left to animate: pause the loop until the next movement */
+    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05 && Math.abs(dot - SIZE[key]) < 0.05) raf = (cancelAnimationFrame(raf), 0);
   };
   var run = function () { if (!raf && active) { last = 0; raf = requestAnimationFrame(frame); } };
   var halt = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
@@ -45,7 +56,9 @@
   };
 
   var onMove = function (e) {
-    px = e.clientX; py = e.clientY; started = true;
+    px = e.clientX; py = e.clientY; lastMove = performance.now();
+    if (!started) { started = true; lx = px; ly = py; }
+    run();
     if (!shown && !native) setShown(true);
   };
   var onOver = function (e) {
@@ -53,12 +66,13 @@
     if (!t || !t.closest) return;
     native = !!t.closest(FIELDS); /* editable fields keep the native I-beam */
     hover = !native && !!t.closest(INTERACTIVE);
+    run();
     setShown(!native && started);
   };
   var onOut = function (e) { if (!e.relatedTarget) setShown(false); };
   var onLeave = function () { setShown(false); };
-  var onDown = function () { down = true; };
-  var onUp = function () { down = false; };
+  var onDown = function () { down = true; run(); };
+  var onUp = function () { down = false; run(); };
 
   /* Modal dialogs sit in the browser top layer, above any normal element, so the
      cursor is a manual popover to join it, and is re-promoted when a dialog opens. */
@@ -103,7 +117,7 @@
     root.classList.remove('cur-on');
     if (el && el.parentNode) el.parentNode.removeChild(el);
     el = dotEl = sat = null; shown = native = hover = down = started = false;
-    dot = 7; rad = 14; spd = 1 / 3;
+    dot = 7; rad = 7; spd = 0; vel = 0;
   };
   var sync = function () { if (mqPointer.matches && !mqMotion.matches) enable(); else disable(); };
 
