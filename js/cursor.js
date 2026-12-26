@@ -1,65 +1,80 @@
-/* Invert circle cursor: a decorative white circle with mix-blend-mode: difference.
-   Only active for a precise hover-capable pointer and when reduced motion is not
-   requested. It never handles clicks, never prevents defaults and has
-   pointer-events: none, so every real event still reaches the page. */
+/* Orbit dots cursor: a centre dot that follows the pointer with two small dots
+   orbiting it. Decorative only: pointer-events: none, no click handlers, no
+   preventDefault, no stopPropagation. Active only for a precise hover-capable
+   pointer when reduced motion is not requested; otherwise the native cursor is
+   left alone. Colour comes from the --accent CSS variable (both themes). */
 (function () {
   'use strict';
   var mqPointer = matchMedia('(hover: hover) and (pointer: fine)');
   var mqMotion = matchMedia('(prefers-reduced-motion: reduce)');
   var root = document.documentElement;
-  var BASE = 24, HOVER = 40, BIG = 48;
   var INTERACTIVE = 'a[href], button, summary, [role="button"], [data-open], [data-close], [data-theme-toggle], .row, .win, .view';
-  var BIGGER = '.row';
   var FIELDS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
-  var el, active = false, raf = 0, shown = false, native = false;
-  var x = 0, y = 0, tx = 0, ty = 0, s = 1, ts = 1, started = false;
-  var mo = null, dialogs = [];
-
-  var frame = function () {
-    raf = 0;
-    x += (tx - x) * 0.4; y += (ty - y) * 0.4; s += (ts - s) * 0.22;
-    el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + s.toFixed(3) + ')';
-    if (Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05 || Math.abs(ts - s) > 0.002) raf = requestAnimationFrame(frame);
+  /* size in px, orbit radius in px, orbit speed in turns per second */
+  var STATE = {
+    idle: { dot: 7, r: 14, v: 1 / 3 },
+    hover: { dot: 9, r: 17, v: 1 / 2 },
+    down: { dot: 5, r: 11, v: 1 / 3 }
   };
-  var kick = function () { if (!raf) raf = requestAnimationFrame(frame); };
+
+  var el, dotEl, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
+  var px = 0, py = 0, started = false;
+  var dot = 7, rad = 14, spd = 1 / 3, ang = 0, last = 0;
+
+  var frame = function (now) {
+    raf = requestAnimationFrame(frame);
+    var dt = last ? Math.min(now - last, 64) / 1000 : 0; last = now;
+    var t = down ? STATE.down : hover ? STATE.hover : STATE.idle;
+    var k = 1 - Math.pow(0.0001, dt); /* frame-rate independent easing, about 90 ms to settle */
+    dot += (t.dot - dot) * k; rad += (t.r - rad) * k; spd += (t.v - spd) * k;
+    ang += spd * dt * Math.PI * 2;
+    el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
+    dotEl.style.transform = 'scale(' + (dot / 7).toFixed(3) + ')';
+    var cx = Math.cos(ang) * rad, cy = Math.sin(ang) * rad;
+    sat[0].style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0)';
+    sat[1].style.transform = 'translate3d(' + (-cx).toFixed(2) + 'px,' + (-cy).toFixed(2) + 'px,0)';
+  };
+  var run = function () { if (!raf && active) { last = 0; raf = requestAnimationFrame(frame); } };
+  var halt = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
 
   var setShown = function (v) {
-    if (v === shown) return;
+    if (v === shown || !el) return;
     shown = v; el.classList.toggle('show', v);
+    if (v) run(); else halt();
   };
 
   var onMove = function (e) {
-    tx = e.clientX; ty = e.clientY;
-    if (!started) { x = tx; y = ty; started = true; }
-    setShown(!native);
-    kick();
+    px = e.clientX; py = e.clientY; started = true;
+    if (!shown && !native) setShown(true);
   };
   var onOver = function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     native = !!t.closest(FIELDS); /* editable fields keep the native I-beam */
+    hover = !native && !!t.closest(INTERACTIVE);
     setShown(!native && started);
-    var hit = !native && t.closest(INTERACTIVE);
-    ts = hit ? (t.closest(BIGGER) ? BIG : HOVER) / BASE : 1;
-    kick();
   };
   var onOut = function (e) { if (!e.relatedTarget) setShown(false); };
   var onLeave = function () { setShown(false); };
+  var onDown = function () { down = true; };
+  var onUp = function () { down = false; };
 
-  /* The page's modal dialogs live in the browser top layer, which sits above
-     any normal element. The cursor is a manual popover so it can join the top
-     layer too, and it is re-promoted whenever a dialog opens so it stays on top. */
+  /* Modal dialogs sit in the browser top layer, above any normal element, so the
+     cursor is a manual popover to join it, and is re-promoted when a dialog opens. */
   var promote = function () {
-    if (!el.showPopover) return;
+    if (!el || !el.showPopover) return;
     try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (err) {}
   };
 
+  var mo = null;
   var enable = function () {
     if (active) return;
     active = true;
     el = document.createElement('div');
     el.className = 'cur'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i class="cs"></i><i class="cs"></i><i class="cd"></i>';
+    sat = [el.children[0], el.children[1]]; dotEl = el.children[2];
     if ('showPopover' in el) el.setAttribute('popover', 'manual');
     document.body.appendChild(el);
     promote();
@@ -67,25 +82,28 @@
     document.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseover', onOver, { passive: true });
     document.addEventListener('mouseout', onOut, { passive: true });
+    document.addEventListener('mousedown', onDown, { passive: true, capture: true });
+    document.addEventListener('mouseup', onUp, { passive: true, capture: true });
     root.addEventListener('mouseleave', onLeave, { passive: true });
     window.addEventListener('blur', onLeave);
-    dialogs = Array.prototype.slice.call(document.querySelectorAll('dialog'));
-    mo = new MutationObserver(function () { promote(); });
-    dialogs.forEach(function (d) { mo.observe(d, { attributes: true, attributeFilter: ['open'] }); });
+    mo = new MutationObserver(promote);
+    Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) { mo.observe(d, { attributes: true, attributeFilter: ['open'] }); });
   };
   var disable = function () {
     if (!active) return;
-    active = false;
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    active = false; halt();
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseover', onOver);
     document.removeEventListener('mouseout', onOut);
+    document.removeEventListener('mousedown', onDown, true);
+    document.removeEventListener('mouseup', onUp, true);
     root.removeEventListener('mouseleave', onLeave);
     window.removeEventListener('blur', onLeave);
     if (mo) { mo.disconnect(); mo = null; }
     root.classList.remove('cur-on');
     if (el && el.parentNode) el.parentNode.removeChild(el);
-    el = null; shown = false; native = false; started = false; s = ts = 1;
+    el = dotEl = sat = null; shown = native = hover = down = started = false;
+    dot = 7; rad = 14; spd = 1 / 3;
   };
   var sync = function () { if (mqPointer.matches && !mqMotion.matches) enable(); else disable(); };
 
