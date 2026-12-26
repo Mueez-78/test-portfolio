@@ -9,7 +9,7 @@
     if (localStorage.getItem('theme') === 'cyber') {
       h.setAttribute('data-theme', 'cyber');
       var m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', '#100f10');
+      if (m) m.setAttribute('content', '#100d0e');
     }
   } catch (e) {}
   try {

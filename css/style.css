@@ -17,8 +17,8 @@
 
 /* Cyber Mode: colour tokens only. Toggled by data-theme on <html> (js/gate.js, js/main.js). */
 :root[data-theme="cyber"] {
-  --bg: #100f10; --panel: #191516; --panel-2: #211416; --line: #472326;
-  --text: #f5eeee; --muted: #c1afaf; --accent: #ff4545; --warm: #ff8a3d;
+  --bg: #100d0e; --panel: #191415; --panel-2: #211416; --line: #472326;
+  --text: #f5eeee; --muted: #b9aaaa; --accent: #ff4545; --warm: #ff8a3d;
   --light: #f5eeee; --light-ink: #1a0e0f; --light-muted: #6b5558; --light-line: #e1d3d3;
   --on-accent: #160607; --on-accent-line: rgba(22,6,7,.3); --on-accent-hover: rgba(22,6,7,.08);
   --accent-ink: #b81d2b; --glow: rgba(255,69,69,.1); --bar: rgba(16,15,16,.9);
@@ -354,7 +354,7 @@ html.intro-on .intro.off { opacity: 0; pointer-events: none; }
 @keyframes tsin { from { opacity: 0; } }
 .ts.out { opacity: 0; pointer-events: none; }
 .ts[data-tone="dev"] { --ts-bg: rgba(10,12,11,.94); --panel: #101412; --panel-2: #151a17; --line: #222a26; --text: #eef2ef; --muted: #9aa5a0; --accent: #35e0a1; }
-.ts[data-tone="cyber"] { --ts-bg: rgba(16,15,16,.94); --panel: #191516; --panel-2: #211416; --line: #472326; --text: #f5eeee; --muted: #c1afaf; --accent: #ff4545; }
+.ts[data-tone="cyber"] { --ts-bg: rgba(16,13,14,.94); --panel: #0c0b0c; --panel-2: #211416; --line: #472326; --text: #f5eeee; --muted: #b9aaaa; --accent: #ff4545; }
 .ts .tw { animation-delay: .15s; }
 .ts .body { min-height: 11rem; }
 :is(.intro, .ts) .bar i { width: .6rem; height: .6rem; border: 0; opacity: 1; background: #ff5f57; }
@@ -444,4 +444,9 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 @media (min-width: 62.01rem) and (max-height: 42rem) {
   .side { padding-block: 1rem; }
   .side nav a { padding: .3rem 0; }
+}
+
+/* Cyber Mode, desktop: the longer contact headline gets a smaller size so it stays on two or three lines */
+@media (min-width: 62.01rem) {
+  :root[data-theme="cyber"] #contact h2 { font-size: clamp(3rem, 7.5vw, 6.5rem); line-height: .9; }
 }

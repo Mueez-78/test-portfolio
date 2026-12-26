@@ -89,15 +89,95 @@
   /* colour theme: Developer Mode (default) or Cyber Mode. Only the data-theme
      attribute changes; every colour comes from the tokens in css/style.css. */
   var tbtns = $$('[data-theme-toggle]');
+  var MODE = []; /* callbacks run when the mode changes (e.g. the typewriter word list) */
+
+  /* Cyber Mode copy. Developer Mode text is read from the HTML itself the first
+     time, so switching back always restores the original. Facts (dates, names,
+     links, statistics, certificates) are shared and never swapped. */
+  var tnode = function (el) { var n = el.lastChild; while (n && n.nodeType !== 3) n = n.previousSibling; return n; };
+  var SWAP = [];
+  var swapText = function (sel, cy, last) {
+    var el = $(sel); if (!el) return;
+    var n = last ? tnode(el) : null;
+    SWAP.push({ set: function (v) { if (n) n.nodeValue = v; else el.textContent = v; }, dev: n ? n.nodeValue : el.textContent, cy: cy });
+  };
+  var swapTags = function (sel, cy) {
+    var el = $(sel); if (!el) return;
+    var dev = $$('li', el).map(function (l) { return l.textContent; });
+    SWAP.push({ set: function (v) { el.textContent = ''; v.forEach(function (t) { var l = document.createElement('li'); l.textContent = t; el.appendChild(l); }); }, dev: dev, cy: cy });
+  };
+  swapText('#top .prompt', 'security-lab');
+  swapText('#focus .tag', '~/security-focus');
+  swapText('#focus h2', 'Security focus');
+  swapText('#focus .head p', 'Learning interests and technical focus.');
+  [
+    ['Linux environments', 'Exploring Linux systems, command-line tools and practical environment configuration.', ['Linux']],
+    ['Web application security', 'Understanding common web vulnerabilities and secure application development practices.', ['Web App Security']],
+    ['Network security', 'Exploring networking fundamentals, DNS, traffic and network-level security.', ['DNS', 'Raspberry Pi']],
+    ['Python & automation', 'Using Python scripting for practical development and security-related tasks.', ['Python']]
+  ].forEach(function (c, i) {
+    var a = '#focus .rail article:nth-child(' + (i + 1) + ') ';
+    swapText(a + 'h3', c[0]); swapText(a + 'p', c[1]); swapTags(a + 'ul', c[2]);
+  });
+  swapText('#work .tag', '~/field-notes');
+  swapText('#work h2', 'Security & engineering projects');
+  swapText('#learning .tag', '~/training-log');
+  swapText('#learning h2', 'Training & recognition');
+  swapText('#about .tag', '~/operator-profile');
+  swapText('#about .head h2', 'Who\u2019s behind the system?');
+  swapText('#about .about > div > p.body:nth-of-type(3)', 'I build web applications and IoT projects with the ESP32 and Raspberry Pi, and from 2027 I continue into a Bachelor of Cybersecurity Technology (Hons). I\u2019m interested in understanding how systems work, where they can fail and how to make them more secure.');
+  swapText('#c1', '~/education', true);
+  swapText('#c2', '~/field-experience', true);
+  swapText('#process .tag', '~/security-approach');
+  swapText('#process h2', 'How I approach security');
+  swapText('#process .head p', 'A learning mindset for studying and securing systems.');
+  [
+    ['Understand', 'Understand the system, its architecture and expected behaviour.'],
+    ['Investigate', 'Examine potential weaknesses in controlled and authorised environments.'],
+    ['Improve', 'Apply better security practices and document technical findings.']
+  ].forEach(function (c, i) {
+    var a = '#process .steps article:nth-child(' + (i + 1) + ') ';
+    swapText(a + 'h3', c[0]); swapText(a + 'p', c[1]);
+  });
+  swapText('#contact h2', 'Let\u2019s secure what matters.');
+
+  /* project order and labels: the same <li> elements are moved, never copied */
+  var plist = $('#work .list'), pitems = plist ? $$(':scope > li', plist) : [];
+  var pbyId = function (id) { return pitems.filter(function (l) { return $('[data-open="' + id + '"]', l); })[0]; };
+  var PORDER = ['p-ads', 'p-chat', 'p-kv', 'p-wb', 'p-cur', 'p-spotify', 'p-kak'];
+  var PKIND = { 'p-ads': 'Networking · IoT systems', 'p-chat': 'Networking · Web', 'p-kv': 'Web · IoT systems', 'p-wb': 'Computer vision', 'p-cur': 'Application dev', 'p-spotify': 'IoT systems · API', 'p-kak': 'Web development' };
+  var pdev = pitems.slice(), pkdev = pitems.map(function (l) { var k = $('.kinds', l); return k ? k.textContent : ''; });
+  var order = function (cyber) {
+    if (!plist || pdev.length !== PORDER.length) return;
+    var seq = cyber ? PORDER.map(pbyId) : pdev;
+    if (seq.some(function (l) { return !l; })) return;
+    seq.forEach(function (l, i) {
+      plist.appendChild(l);
+      var n = $('.no', l); if (n) n.textContent = ('0' + (i + 1)).slice(-2);
+      var k = $('.kinds', l);
+      if (k) k.textContent = cyber ? PKIND[$('[data-open]', l).getAttribute('data-open')] : pkdev[pdev.indexOf(l)];
+    });
+  };
+
+  var lastCyber = null;
+  var swapContent = function (cyber) {
+    SWAP.forEach(function (x) { x.set(cyber ? x.cy : x.dev); });
+    order(cyber);
+  };
   var paint = function () {
     var cyber = root.getAttribute('data-theme') === 'cyber';
+    if (cyber !== lastCyber) {
+      if (lastCyber !== null || cyber) swapContent(cyber);
+      if (lastCyber !== null) MODE.forEach(function (f) { f(cyber); });
+      lastCyber = cyber;
+    }
     tbtns.forEach(function (b) {
       b.hidden = false;
       $('span', b).textContent = cyber ? 'Dev mode' : 'Cyber mode';
       b.setAttribute('aria-label', cyber ? 'Switch to Developer Mode (green theme)' : 'Switch to Cyber Mode (red theme)');
     });
     var m = $('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', cyber ? '#100f10' : '#0a0c0b');
+    if (m) m.setAttribute('content', cyber ? '#100d0e' : '#0a0c0b');
   };
   paint();
   var applyTheme = function (cyber) {
@@ -221,8 +301,13 @@
      the tab is hidden. */
   var tw = $('#typed');
   if (tw && !still) {
-    var words = ['Cybersecurity', 'Software Development', 'IoT Engineering', 'Network Security'];
+    var WORDS = { dev: ['Cybersecurity', 'Software Development', 'IoT Engineering', 'Network Security'], cyber: ['Cybersecurity', 'Network Security', 'Web Application Security', 'Security Research'] };
+    var srw = $('.hero .sr-only');
+    var SR = { dev: 'cybersecurity, software development, IoT engineering and network security.', cyber: 'cybersecurity, network security, web application security and security research.' };
+    var words = WORDS[root.getAttribute('data-theme') === 'cyber' ? 'cyber' : 'dev'];
     var wi = 0, ci = 0, del = false, tid = 0;
+    MODE.push(function (cyber) { words = WORDS[cyber ? 'cyber' : 'dev']; wi = 0; ci = 0; del = false; tw.textContent = ''; if (srw) srw.textContent = SR[cyber ? 'cyber' : 'dev']; });
+    if (srw && root.getAttribute('data-theme') === 'cyber') srw.textContent = SR.cyber;
     tw.textContent = '';
     var tick = function () {
       var w = words[wi], wait;
