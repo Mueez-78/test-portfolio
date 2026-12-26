@@ -1,5 +1,5 @@
-/* Orbit dots cursor: a centre dot that follows the pointer with two small dots
-   orbiting it. Decorative only: pointer-events: none, no click handlers, no
+/* Orbit dots: three small decorative dots that orbit the native mouse pointer.
+   The real pointer is never hidden or replaced. Decorative only: pointer-events: none, no click handlers, no
    preventDefault, no stopPropagation. Active only for a precise hover-capable
    pointer when reduced motion is not requested; otherwise the native cursor is
    left alone. Colour comes from the --accent CSS variable (both themes). */
@@ -14,13 +14,13 @@
   /* Dot sizes and orbit radii in px. The satellites sit close to the centre dot
      while the pointer is still, then spread out and orbit as the pointer's
      speed (px/s) rises, up to MAXR. */
-  var SIZE = { idle: 7, hover: 9, down: 5 };
-  var BASE = { idle: 7, hover: 9, down: 6 }; /* resting satellite distance */
+  var BASE = { idle: 9, hover: 11, down: 7 }; /* resting distance from the pointer hotspot */
   var MAXR = 22, V0 = 40, V1 = 1500, STILL = 200;
 
-  var el, dotEl, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
+  var el, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
   var px = 0, py = 0, lx = 0, ly = 0, started = false, lastMove = 0;
-  var dot = 7, rad = 7, spd = 0, vel = 0, ang = 0, last = 0;
+  var rad = 9, spd = 0, vel = 0, ang = 0, last = 0;
+  var TAU = Math.PI * 2;
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 
   var frame = function (now) {
@@ -36,15 +36,15 @@
     var tr = base + (MAXR - base) * Math.sqrt(t);      /* target orbit radius */
     var tv = moving && t > 0 ? 0.35 + 1.25 * t : 0;     /* target turns per second */
     var k = 1 - Math.pow(moving ? 0.0005 : 0.0001, dt);  /* returns a little slower than it opens */
-    dot += (SIZE[key] - dot) * k; rad += (tr - rad) * k; spd += (tv - spd) * k;
-    ang += spd * dt * Math.PI * 2;
+    rad += (tr - rad) * k; spd += (tv - spd) * k;
+    ang += spd * dt * TAU;
     el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
-    dotEl.style.transform = 'scale(' + (dot / 7).toFixed(3) + ')';
-    var cx = Math.cos(ang) * rad, cy = Math.sin(ang) * rad;
-    sat[0].style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0)';
-    sat[1].style.transform = 'translate3d(' + (-cx).toFixed(2) + 'px,' + (-cy).toFixed(2) + 'px,0)';
+    for (var i = 0; i < 3; i++) {
+      var a = ang + i * TAU / 3;
+      sat[i].style.transform = 'translate3d(' + (Math.cos(a) * rad).toFixed(2) + 'px,' + (Math.sin(a) * rad).toFixed(2) + 'px,0)';
+    }
     /* nothing left to animate: pause the loop until the next movement */
-    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05 && Math.abs(dot - SIZE[key]) < 0.05) raf = (cancelAnimationFrame(raf), 0);
+    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05) raf = (cancelAnimationFrame(raf), 0);
   };
   var run = function () { if (!raf && active) { last = 0; raf = requestAnimationFrame(frame); } };
   var halt = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
@@ -87,12 +87,11 @@
     active = true;
     el = document.createElement('div');
     el.className = 'cur'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<i class="cs"></i><i class="cs"></i><i class="cd"></i>';
-    sat = [el.children[0], el.children[1]]; dotEl = el.children[2];
+    el.innerHTML = '<i class="cs"></i><i class="cs"></i><i class="cs"></i>';
+    sat = [el.children[0], el.children[1], el.children[2]];
     if ('showPopover' in el) el.setAttribute('popover', 'manual');
     document.body.appendChild(el);
     promote();
-    root.classList.add('cur-on');
     document.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseover', onOver, { passive: true });
     document.addEventListener('mouseout', onOut, { passive: true });
@@ -114,10 +113,9 @@
     root.removeEventListener('mouseleave', onLeave);
     window.removeEventListener('blur', onLeave);
     if (mo) { mo.disconnect(); mo = null; }
-    root.classList.remove('cur-on');
     if (el && el.parentNode) el.parentNode.removeChild(el);
-    el = dotEl = sat = null; shown = native = hover = down = started = false;
-    dot = 7; rad = 7; spd = 0; vel = 0;
+    el = sat = null; shown = native = hover = down = started = false;
+    rad = 9; spd = 0; vel = 0;
   };
   var sync = function () { if (mqPointer.matches && !mqMotion.matches) enable(); else disable(); };
 
