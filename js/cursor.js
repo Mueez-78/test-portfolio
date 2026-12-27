@@ -8,16 +8,23 @@
    host: no React, one full-viewport fixed overlay, window-level pointer tracking,
    colour from the theme accent, and the loop sleeps when nothing is moving.
 
+   CONTEXT-AWARE. Section backgrounds are opaque, so the trail cannot literally sit
+   between a background and its text. Instead a small keep-out mask (drawn from the
+   page's own geometry) is applied in the halftone shader, so the trail shows only on
+   bare dark background: never over text lines, buttons, links, images, the light
+   editorial bands, the logo marquee or the accent contact block. Pointer movement over
+   a masked area stops stamping; existing marks just fade.
+
    The native pointer is never touched. The canvas has pointer-events:none, never
    calls preventDefault or stopPropagation, and exists only on fine-pointer devices
    without reduced motion. */
 (function () {
   'use strict';
 
-  /* the component's reference settings */
+  /* the component's props, set for a quiet background trail (the reference demo is decay .965, brush .045, opacity 1, speed 38) */
   var CFG = {
-    cellSize: 10, decay: 0.965, brushSize: 0.045, hoverBrushSize: 0.012,
-    opacity: 1.0, hoverOpacity: 0.15, speedScale: 38.0,
+    cellSize: 10, decay: 0.95, brushSize: 0.042, hoverBrushSize: 0.012,
+    opacity: 0.55, hoverOpacity: 0.12, speedScale: 34.0,
     hoverSelector: 'a, button, [data-hover]'
   };
   var STAMP_MS = 180;  /* the pointer stamps only while it is actually moving */
@@ -43,7 +50,7 @@
   var HALF_FS = [
     '#extension GL_OES_standard_derivatives : enable',
     'precision highp float;',
-    'uniform sampler2D uTrailTexture; uniform vec2 uResolution; uniform float uCellSize; uniform vec3 uColor; uniform float uOpacity;',
+    'uniform sampler2D uTrailTexture; uniform vec2 uResolution; uniform float uCellSize; uniform vec3 uColor; uniform float uOpacity; uniform sampler2D uMask;',
     'varying vec2 vUv;',
     'void main() {',
     '  vec2 pixel = vUv * uResolution;',
@@ -56,7 +63,8 @@
     '  float aa = fwidth(dist);',
     '  float inDot = 1.0 - smoothstep(radius - aa, radius, dist);',
     '  float alpha = inDot * smoothstep(0.05, 0.2, density);',
-    '  gl_FragColor = vec4(uColor, alpha * uOpacity);',
+    '  float keep = 1.0 - texture2D(uMask, cellCenterUv).r;',
+    '  gl_FragColor = vec4(uColor, alpha * uOpacity * keep);',
     '}'
   ].join('\n');
 
@@ -108,7 +116,7 @@
       tPos: gl.getAttribLocation(tp, 'position'), tPrev: U(tp, 'uPrevTrail'), tMouse: U(tp, 'uMouse'), tDir: U(tp, 'uMouseDir'),
       tVel: U(tp, 'uVelocity'), tDecay: U(tp, 'uDecay'), tBrush: U(tp, 'uBrushSize'), tAspect: U(tp, 'uAspect'), tReveal: U(tp, 'uReveal'),
       hPos: gl.getAttribLocation(hp, 'position'), hTrail: U(hp, 'uTrailTexture'), hRes: U(hp, 'uResolution'),
-      hCell: U(hp, 'uCellSize'), hColor: U(hp, 'uColor'), hOpacity: U(hp, 'uOpacity')
+      hCell: U(hp, 'uCellSize'), hColor: U(hp, 'uColor'), hOpacity: U(hp, 'uOpacity'), hMask: U(hp, 'uMask')
     };
     var A = fbo(gl, 512, 512), B = fbo(gl, 512, 512);
     gl.bindFramebuffer(gl.FRAMEBUFFER, A.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -116,6 +124,82 @@
     var quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    /* ---- keep-out mask ---- */
+    var MS = 0.25; /* mask resolution relative to the viewport */
+    var mCanvas = document.createElement('canvas'), mctx = mCanvas.getContext('2d');
+    var mTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+
+    /* document-space rectangles, rebuilt only when the layout may have changed; scrolling just offsets them */
+    var LIGHT = '#about, #contact, #stack';        /* light editorial bands, accent block, logo marquee: no trail */
+    var DARK_IN = '#about .band.dark';              /* dark bands inside the light About section: allowed again */
+    var HARD = 'a, button, input, textarea, select, summary, [role="button"], img, svg, video, picture, figure, nav, .btn';
+    var rects = { light: [], dark: [], hard: [], text: [] };
+    var dirty = true, lastBuild = 0;
+    var range = document.createRange();
+    function docRect(r, padX, padY, sx, sy, out) {
+      if (r.width < 1 || r.height < 1) return;
+      out.push(r.left + sx - padX, r.top + sy - padY, r.width + padX * 2, r.height + padY * 2);
+    }
+    function build() {
+      var sx = window.pageXOffset, sy = window.pageYOffset, out = { light: [], dark: [], hard: [], text: [] };
+      Array.prototype.forEach.call(document.querySelectorAll(LIGHT), function (e) { docRect(e.getBoundingClientRect(), 0, 0, sx, sy, out.light); });
+      Array.prototype.forEach.call(document.querySelectorAll(DARK_IN), function (e) { docRect(e.getBoundingClientRect(), 0, 0, sx, sy, out.dark); });
+      Array.prototype.forEach.call(document.querySelectorAll(HARD), function (e) { docRect(e.getBoundingClientRect(), 6, 6, sx, sy, out.hard); });
+      var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          if (!/\S/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+          var pe = n.parentNode;
+          if (!pe || pe === document.head || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(pe.nodeName)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var n;
+      while ((n = tw.nextNode())) {
+        range.selectNodeContents(n);
+        var list = range.getClientRects();
+        for (var i = 0; i < list.length; i++) docRect(list[i], 8, 5, sx, sy, out.text);
+      }
+      rects = out; dirty = false; lastBuild = performance.now();
+    }
+    function sizeMask() {
+      mCanvas.width = Math.max(1, Math.ceil(w * MS)); mCanvas.height = Math.max(1, Math.ceil(h * MS));
+    }
+    var drawnX = NaN, drawnY = NaN, drawnAt = -1;
+    function drawMask() {
+      var sx = window.pageXOffset, sy = window.pageYOffset;
+      if (sx === drawnX && sy === drawnY && drawnAt === lastBuild) return; /* nothing moved: keep the uploaded mask */
+      drawnX = sx; drawnY = sy; drawnAt = lastBuild;
+      mctx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+      function paint(list, clear) {
+        for (var i = 0; i < list.length; i += 4) {
+          var x = (list[i] - sx) * MS, y = (list[i + 1] - sy) * MS, rw = list[i + 2] * MS, rh = list[i + 3] * MS;
+          if (x > mCanvas.width || y > mCanvas.height || x + rw < 0 || y + rh < 0) continue;
+          if (clear) mctx.clearRect(x, y, rw, rh); else mctx.fillRect(x, y, rw, rh);
+        }
+      }
+      mctx.fillStyle = '#fff';
+      paint(rects.light, false); paint(rects.dark, true); paint(rects.hard, false); paint(rects.text, false);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mCanvas);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    function hit(list, x, y) {
+      for (var i = 0; i < list.length; i += 4) if (x >= list[i] && x <= list[i] + list[i + 2] && y >= list[i + 1] && y <= list[i + 1] + list[i + 3]) return true;
+      return false;
+    }
+    function blockedAt(x, y) { /* same rules as the mask, tested on the rectangle lists */
+      x += window.pageXOffset; y += window.pageYOffset;
+      var shown = hit(rects.light, x, y) && !hit(rects.dark, x, y);
+      return shown || hit(rects.hard, x, y) || hit(rects.text, x, y);
+    }
 
     /* the trail is a 2D canvas colour read from the theme: canvas { color: var(--accent) } */
     var rgb = [0.2, 0.88, 0.63];
@@ -127,12 +211,13 @@
     var w = 0, h = 0;
     var mouseX = 0.5, mouseY = 0.5, prevX = 0.5, prevY = 0.5, dirX = 0, dirY = 1, velocity = 0;
     var hovering = false, reveal = 0, brush = CFG.brushSize, opac = CFG.opacity;
-    var on = false, lastMove = 0, raf = 0, dead = false;
+    var on = false, lastMove = 0, raf = 0, dead = false, cx = 0, cy = 0;
 
     function resize() {
       w = window.innerWidth; h = window.innerHeight;
       var d = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(w * d)); canvas.height = Math.max(1, Math.round(h * d));
+      sizeMask(); dirty = true;
     }
 
     function onMove(e) {
@@ -148,6 +233,7 @@
         velocity = Math.min(CFG.speedScale * len, 1);
         if (len > 1e-4) { dirX = dx / len; dirY = dy / len; }
       }
+      cx = e.clientX; cy = e.clientY;
       var t = document.elementFromPoint(e.clientX, e.clientY);
       hovering = !!(t && t.closest && t.closest(CFG.hoverSelector));
       lastMove = now;
@@ -159,7 +245,9 @@
       raf = requestAnimationFrame(tick);
       if (now - lastMove > SLEEP_MS) { sleep(); return; }
       var d = Math.min(window.devicePixelRatio || 1, 2);
-      var stamping = on && now - lastMove < STAMP_MS;
+      if (dirty && now - lastBuild > 250) build();
+      drawMask();
+      var stamping = on && now - lastMove < STAMP_MS && !blockedAt(cx, cy);
       reveal = lerp(reveal, 1, 0.04);
       brush = lerp(brush, hovering ? CFG.hoverBrushSize : CFG.brushSize, 0.08);
       opac = lerp(opac, hovering ? CFG.hoverOpacity : CFG.opacity, 0.08);
@@ -182,12 +270,12 @@
       gl.enableVertexAttribArray(L.hPos); gl.vertexAttribPointer(L.hPos, 2, gl.FLOAT, false, 0, 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.texture); gl.uniform1i(L.hTrail, 0);
       gl.uniform2f(L.hRes, canvas.width, canvas.height); gl.uniform1f(L.hCell, CFG.cellSize);
-      gl.uniform3f(L.hColor, rgb[0], rgb[1], rgb[2]); gl.uniform1f(L.hOpacity, opac);
+      gl.uniform3f(L.hColor, rgb[0], rgb[1], rgb[2]); gl.uniform1f(L.hOpacity, opac); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mTex); gl.uniform1i(L.hMask, 1); gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
-    function run() { if (!raf && !dead && !document.hidden) { readColor(); raf = requestAnimationFrame(tick); } }
+    function run() { if (!raf && !dead && !document.hidden) { readColor(); if (dirty) build(); raf = requestAnimationFrame(tick); } }
     function sleep() {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -195,19 +283,16 @@
     function onVis() { if (document.hidden) sleep(); }
     function onLost(e) { e.preventDefault(); dead = true; sleep(); canvas.style.display = 'none'; }
 
-    /* modal dialogs live in the top layer; the canvas is a manual popover so it can join and be re-promoted above them */
-    function promote() {
-      if (!canvas.showPopover) return;
-      try { if (canvas.matches(':popover-open')) canvas.hidePopover(); canvas.showPopover(); } catch (err) {}
-    }
-    if ('showPopover' in canvas) canvas.setAttribute('popover', 'manual');
     document.body.appendChild(canvas);
-    resize(); readColor(); promote();
+    resize(); readColor();
 
     var themeMo = new MutationObserver(function () { readColor(); });
     themeMo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    var dlgMo = new MutationObserver(promote);
-    Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) { dlgMo.observe(d, { attributes: true, attributeFilter: ['open'] }); });
+    var layoutMo = new MutationObserver(function () { dirty = true; });
+    layoutMo.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+    var markDirty = function () { dirty = true; };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markDirty);
+    window.addEventListener('load', markDirty);
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
@@ -225,7 +310,7 @@
         root.removeEventListener('mouseleave', onLeave);
         document.removeEventListener('visibilitychange', onVis);
         canvas.removeEventListener('webglcontextlost', onLost);
-        themeMo.disconnect(); dlgMo.disconnect();
+        themeMo.disconnect(); layoutMo.disconnect(); window.removeEventListener('load', markDirty); gl.deleteTexture(mTex);
         gl.deleteFramebuffer(A.fb); gl.deleteFramebuffer(B.fb); gl.deleteTexture(A.texture); gl.deleteTexture(B.texture);
         gl.deleteBuffer(quad); gl.deleteProgram(tp); gl.deleteProgram(hp);
         var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
