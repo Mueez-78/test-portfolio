@@ -125,7 +125,7 @@
   swapText('#learning h2', 'Training & recognition');
   swapText('#about .tag', '~/operator-profile');
   swapText('#about .head h2', 'Who\u2019s behind the system?');
-  swapText('#about .about > div > p.body:nth-of-type(3)', 'I build web applications and IoT projects with the ESP32 and Raspberry Pi, and from 2027 I continue into a Bachelor of Cybersecurity Technology (Hons). I\u2019m interested in understanding how systems work, where they can fail and how to make them more secure.');
+  swapText('#about .about > div > p.body:nth-of-type(3)', 'I build web applications and IoT projects with the ESP32 and Raspberry Pi, and I\u2019m continuing into a Bachelor of Cybersecurity Technology (Hons). I\u2019m interested in understanding how systems work, where they can fail and how to make them more secure.');
   swapText('#c1', '~/education', true);
   swapText('#c2', '~/field-experience', true);
   swapText('#process .tag', '~/security-approach');
@@ -144,8 +144,8 @@
   /* project order and labels: the same <li> elements are moved, never copied */
   var plist = $('#work .list'), pitems = plist ? $$(':scope > li', plist) : [];
   var pbyId = function (id) { return pitems.filter(function (l) { return $('[data-open="' + id + '"]', l); })[0]; };
-  var PORDER = ['p-ads', 'p-chat', 'p-kv', 'p-wb', 'p-cur', 'p-spotify', 'p-kak'];
-  var PKIND = { 'p-ads': 'Networking · IoT systems', 'p-chat': 'Networking · Web', 'p-kv': 'Web · IoT systems', 'p-wb': 'Computer vision', 'p-cur': 'Application dev', 'p-spotify': 'IoT systems · API', 'p-kak': 'Web development' };
+  var PORDER = ['p-ads', 'p-chat', 'p-kv', 'p-wb', 'p-cur', 'p-spotify', 'p-vox'];
+  var PKIND = { 'p-ads': 'Networking · IoT systems', 'p-chat': 'Networking · Web', 'p-kv': 'Web · IoT systems', 'p-wb': 'Computer vision', 'p-cur': 'Application dev', 'p-spotify': 'IoT systems · API', 'p-vox': 'Desktop · Computer vision' };
   var pdev = pitems.slice(), pkdev = pitems.map(function (l) { var k = $('.kinds', l); return k ? k.textContent : ''; });
   var order = function (cyber) {
     if (!plist || pdev.length !== PORDER.length) return;
@@ -302,12 +302,12 @@
   var tw = $('#typed');
   if (tw && !still) {
     var WORDS = { dev: ['Cybersecurity', 'Software Development', 'IoT Engineering', 'Network Security'], cyber: ['Cybersecurity', 'Network Security', 'Web Application Security', 'Security Research'] };
-    var srw = $('.hero .sr-only');
+    var srw = $('.hero .type');
     var SR = { dev: 'cybersecurity, software development, IoT engineering and network security.', cyber: 'cybersecurity, network security, web application security and security research.' };
     var words = WORDS[root.getAttribute('data-theme') === 'cyber' ? 'cyber' : 'dev'];
     var wi = 0, ci = 0, del = false, tid = 0;
-    MODE.push(function (cyber) { words = WORDS[cyber ? 'cyber' : 'dev']; wi = 0; ci = 0; del = false; tw.textContent = ''; if (srw) srw.textContent = SR[cyber ? 'cyber' : 'dev']; });
-    if (srw && root.getAttribute('data-theme') === 'cyber') srw.textContent = SR.cyber;
+    MODE.push(function (cyber) { words = WORDS[cyber ? 'cyber' : 'dev']; wi = 0; ci = 0; del = false; tw.textContent = ''; if (srw) srw.setAttribute('aria-label', SR[cyber ? 'cyber' : 'dev']); });
+    if (srw && root.getAttribute('data-theme') === 'cyber') srw.setAttribute('aria-label', SR.cyber);
     tw.textContent = '';
     var tick = function () {
       var w = words[wi], wait;
@@ -358,6 +358,7 @@
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !still) {
     $$('.row').forEach(function (r) {
       r.addEventListener('mouseenter', function () {
+        if (!r.dataset.img) return;
         peek.style.backgroundImage = 'url(' + r.dataset.img + ')'; peek.classList.add('show');
       });
       r.addEventListener('mousemove', function (e) {
@@ -368,7 +369,7 @@
   }
 
   /* project filter */
-  var fb = $$('.filters button'), items = $$('.list > li');
+  var fb = $$('.filters button'), items = $$('#work .list > li');
   fb.forEach(function (b) {
     b.addEventListener('click', function () {
       fb.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
