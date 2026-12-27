@@ -477,10 +477,9 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .head p { margin-top: 1.4rem; }
 }
 
-/* Technology marquee: two identical lists in one track, translated by exactly half */
-.stack .head h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
-.stack .head { margin-bottom: 1.8rem; }
-.marquee { overflow: hidden; border-block: 1px solid var(--line); padding-block: 1.5rem; }
+/* Technology marquee (standalone strip between Focus and Work): two identical lists in one track, translated by exactly half */
+.techstrip { padding: 0 clamp(1.2rem, 4vw, 4rem); }
+.marquee { overflow: hidden; border-top: 1px solid var(--line); padding-block: 1.5rem; } /* the Work section edge is the lower divider */
 .marquee .track { display: flex; width: max-content; animation: marquee 40s linear infinite; will-change: transform; }
 .marquee ul { display: flex; flex: none; align-items: center; list-style: none; margin: 0; padding: 0 3rem 0 0; gap: 3rem; }
 .marquee li { display: flex; align-items: center; gap: .7rem; flex: none; color: var(--muted); opacity: .75; transition: color .2s ease, opacity .2s ease; }
@@ -503,8 +502,6 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 .t-html5 { --m: url(/picture/tech/html5.svg); }
 .t-css3 { --m: url(/picture/tech/css3.svg); }
 .t-laravel { --m: url(/picture/tech/laravel.svg); }
-.t-flask { --m: url(/picture/tech/flask.svg); }
-.t-django { --m: url(/picture/tech/django.svg); }
 .t-tailwindcss { --m: url(/picture/tech/tailwindcss.svg); }
 .t-mysql { --m: url(/picture/tech/mysql.svg); }
 .t-git { --m: url(/picture/tech/git.svg); }
