@@ -510,3 +510,5 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 .t-raspberrypi { --m: url(/picture/tech/raspberrypi.svg); }
 .t-espressif { --m: url(/picture/tech/espressif.svg); }
 .t-arduino { --m: url(/picture/tech/arduino.svg); }
+
+.evs .meta { display: block; margin-top: .6rem; color: var(--light-muted); }
