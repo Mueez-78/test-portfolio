@@ -527,7 +527,7 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 /* particle figure: left column of Events, desktop only (mobile keeps no canvas at all) */
 .evt-fig { display: none; }
 @media (min-width: 62.01rem) {
-  .evt-fig { display: block; grid-column: 1; grid-row: 2; position: relative; min-height: 22rem; align-self: stretch; pointer-events: none; }
+  .evt-fig { display: block; grid-column: 1; grid-row: 2; position: relative; min-height: 30rem; align-self: stretch; pointer-events: none; }
   .evt > .evs { grid-column: 2; grid-row: 1 / span 2; }
   .evt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; animation: figIn 1.2s .2s ease forwards; }
 }

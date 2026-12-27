@@ -141,7 +141,7 @@
     '  light *= smoothstep(-1.0, -0.3, aPos.y);',
     '  light *= 0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0);',
     '  gl_PointSize = max(1.0, uSize * (0.8 + 0.7 * light) * persp * (0.75 + 0.5 * aSeed.y));',
-    '  vAlpha = clamp(light, 0.0, 1.0) * k;',
+    '  vAlpha = clamp(light * 1.7 + 0.04, 0.0, 1.0) * k;',
     '}'
   ].join('\n');
   var FRAG = [
@@ -205,7 +205,7 @@
     function readColor() {
       /* the section's own ink for the active theme; nudged darker for contrast on the light band */
       var cs = getComputedStyle(host), a = parseColor(cs.getPropertyValue('--accent-ink')), d = parseColor(cs.getPropertyValue('--light-ink'));
-      color = [a[0] * 0.8 + d[0] * 0.2, a[1] * 0.8 + d[1] * 0.2, a[2] * 0.8 + d[2] * 0.2];
+      color = [a[0] * 0.45 + d[0] * 0.55, a[1] * 0.45 + d[1] * 0.55, a[2] * 0.45 + d[2] * 0.55];
     }
     function resize() {
       var r = host.getBoundingClientRect();
@@ -214,7 +214,7 @@
       w = r.width; h = r.height;
       var cw = Math.round(w * dpr), ch = Math.round(h * dpr);
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; gl.viewport(0, 0, cw, ch); }
-      cx = w / 2; cy = h / 2; unit = (h * 0.8) / 2.25; /* the bust is about 2.1 units tall */
+      cx = w / 2; cy = h / 2; unit = (h * 0.96) / 2.25; /* the bust is about 2.1 units tall */
       if (!raf) draw();
     }
     function draw() {
@@ -222,7 +222,7 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.uCenter, (cx / w) * 2 - 1, 1 - (cy / h) * 2);
       gl.uniform2f(U.uScale, (unit * 2) / w, (unit * 2) / h);
-      gl.uniform1f(U.uSize, Math.max(1, unit * 0.0075) * dpr);
+      gl.uniform1f(U.uSize, Math.max(1, unit * 0.0085) * dpr);
       gl.uniform1f(U.uTime, time);
       gl.uniform1f(U.uArrive, arrive);
       gl.uniform2f(U.uHead, lookX * 0.5, lookY * 0.24);
