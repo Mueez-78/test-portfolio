@@ -471,12 +471,10 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .win .view { display: block; width: fit-content; margin: 1.1rem 0 0; }
 }
 
-/* Orbit dots (js/cursor.js): three decorative dots around the native pointer.
-   The real cursor is left untouched. Precise pointers only; colour from --accent. */
+/* Halftone trail (js/cursor.js): one fixed, transparent, click-through canvas over the viewport.
+   Colour follows the theme accent. Fine pointers only; the native cursor is untouched. */
 @media (hover: hover) and (pointer: fine) {
-  .cur { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; overflow: visible; background: none; pointer-events: none; z-index: 2147483647; visibility: hidden; will-change: transform; }
-  .cur.show { visibility: visible; }
-  .cur i { position: absolute; left: 0; top: 0; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--accent); pointer-events: none; transition: background-color .3s ease; will-change: transform; }
+  .htrail { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; display: block; pointer-events: none; z-index: 2147483647; color: var(--accent); }
 }
 
 /* Desktop section headers: the supporting line sits directly under the heading

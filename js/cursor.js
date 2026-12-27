@@ -1,130 +1,246 @@
-/* Orbit dots: three small decorative dots that orbit the native mouse pointer.
-   The real pointer is never hidden or replaced. Decorative only: pointer-events: none, no click handlers, no
-   preventDefault, no stopPropagation. Active only for a precise hover-capable
-   pointer when reduced motion is not requested; otherwise the native cursor is
-   left alone. Colour comes from the --accent CSS variable (both themes). */
+/* Halftone trail cursor effect.
+
+   Port of the 21st.dev "HalftoneTrail" component (aayush-duhan/halftone-trail) to
+   plain JavaScript. The engine below follows the component's own implementation:
+   one WebGL canvas, a 512x512 ping-pong trail texture that decays each frame and is
+   stamped with an elongated blob at the pointer, then drawn as a halftone dot grid.
+   The shaders and the per-frame maths are the component's own. What changed is the
+   host: no React, one full-viewport fixed overlay, window-level pointer tracking,
+   colour from the theme accent, and the loop sleeps when nothing is moving.
+
+   The native pointer is never touched. The canvas has pointer-events:none, never
+   calls preventDefault or stopPropagation, and exists only on fine-pointer devices
+   without reduced motion. */
 (function () {
   'use strict';
+
+  /* the component's reference settings */
+  var CFG = {
+    cellSize: 10, decay: 0.965, brushSize: 0.045, hoverBrushSize: 0.012,
+    opacity: 1.0, hoverOpacity: 0.15, speedScale: 38.0,
+    hoverSelector: 'a, button, [data-hover]'
+  };
+  var STAMP_MS = 180;  /* the pointer stamps only while it is actually moving */
+  var SLEEP_MS = 3500; /* ~0.965^210: the trail is gone, so the loop can stop */
+
+  var VS = 'attribute vec2 position; varying vec2 vUv; void main() { vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
+  var TRAIL_FS = [
+    'precision mediump float;',
+    'uniform sampler2D uPrevTrail; uniform vec2 uMouse; uniform vec2 uMouseDir; uniform float uVelocity; uniform float uDecay; uniform float uBrushSize; uniform float uAspect; uniform float uReveal;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  float prev = texture2D(uPrevTrail, vUv).r * uDecay;',
+    '  vec2 delta = vUv - uMouse; delta.x *= uAspect;',
+    '  vec2 dir = length(uMouseDir) > 0.001 ? uMouseDir : vec2(0.0, 1.0);',
+    '  float along = dot(delta, dir);',
+    '  float perp = length(delta - along * dir);',
+    '  float elongation = 1.0 + uVelocity * 2.0;',
+    '  float blobDist = sqrt(along * along / elongation + perp * perp);',
+    '  float blob = exp(-blobDist * blobDist / (uBrushSize * uBrushSize)) * uReveal;',
+    '  gl_FragColor = vec4(min(prev + blob, 1.0), 0.0, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+  var HALF_FS = [
+    '#extension GL_OES_standard_derivatives : enable',
+    'precision highp float;',
+    'uniform sampler2D uTrailTexture; uniform vec2 uResolution; uniform float uCellSize; uniform vec3 uColor; uniform float uOpacity;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vec2 pixel = vUv * uResolution;',
+    '  vec2 cellCoord = floor(pixel / uCellSize);',
+    '  vec2 cellCenter = (cellCoord + 0.5) * uCellSize;',
+    '  vec2 cellCenterUv = cellCenter / uResolution;',
+    '  float density = texture2D(uTrailTexture, cellCenterUv).r;',
+    '  float dist = length(fract(pixel / uCellSize) - 0.5);',
+    '  float radius = density * 0.47;',
+    '  float aa = fwidth(dist);',
+    '  float inDot = 1.0 - smoothstep(radius - aa, radius, dist);',
+    '  float alpha = inDot * smoothstep(0.05, 0.2, density);',
+    '  gl_FragColor = vec4(uColor, alpha * uOpacity);',
+    '}'
+  ].join('\n');
+
   var mqPointer = matchMedia('(hover: hover) and (pointer: fine)');
   var mqMotion = matchMedia('(prefers-reduced-motion: reduce)');
   var root = document.documentElement;
-  var INTERACTIVE = 'a[href], button, summary, [role="button"], [data-open], [data-close], [data-theme-toggle], .row, .win, .view';
-  var FIELDS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
-  /* Dot sizes and orbit radii in px. The satellites sit close to the centre dot
-     while the pointer is still, then spread out and orbit as the pointer's
-     speed (px/s) rises, up to MAXR. */
-  var BASE = { idle: 9, hover: 9, down: 8 }; /* resting distance from the pointer hotspot */
-  var OX = 5, OY = 9; /* orbit centre: the middle of the native arrow, relative to its hotspot */
-  var MAXR = 17, V0 = 40, V1 = 1500, STILL = 200;
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function shader(gl, type, src) {
+    var s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src); gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  }
+  function program(gl, vs, fs) {
+    var v = shader(gl, gl.VERTEX_SHADER, vs), f = shader(gl, gl.FRAGMENT_SHADER, fs), p = gl.createProgram();
+    if (!v || !f || !p) return null;
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  }
+  function fbo(gl, w, h) {
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { fb: fb, texture: tex };
+  }
 
-  var el, sat, active = false, raf = 0, shown = false, native = false, hover = false, down = false;
-  var px = 0, py = 0, lx = 0, ly = 0, started = false, lastMove = 0;
-  var rad = 9, spd = 0, vel = 0, ang = 0, last = 0;
-  var TAU = Math.PI * 2;
-  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var inst = null;
 
-  var frame = function (now) {
-    raf = requestAnimationFrame(frame);
-    var dt = last ? Math.min(now - last, 64) / 1000 : 0; last = now;
-    var key = down ? 'down' : hover ? 'hover' : 'idle';
-    var moving = now - lastMove < STILL;
-    /* pointer speed since the previous frame, smoothed to avoid jitter */
-    var inst = dt ? Math.hypot(px - lx, py - ly) / dt : 0; lx = px; ly = py;
-    vel += (inst - vel) * (1 - Math.pow(0.001, dt));
-    var t = moving ? clamp((vel - V0) / (V1 - V0)) : 0;
-    var base = BASE[key];
-    var tr = base + (MAXR - base) * Math.sqrt(t);      /* target orbit radius */
-    var tv = moving && t > 0 ? 0.35 + 1.25 * t : 0;     /* target turns per second */
-    var k = 1 - Math.pow(moving ? 0.0005 : 0.0001, dt);  /* returns a little slower than it opens */
-    rad += (tr - rad) * k; spd += (tv - spd) * k;
-    ang += spd * dt * TAU;
-    /* once still, ease the angle to the resting arrangement so the dots regroup the same way every time */
-    var rest = Math.round(ang / TAU) * TAU;
-    if (!moving) ang += (rest - ang) * (1 - Math.pow(0.002, dt));
-    el.style.transform = 'translate3d(' + (px + OX) + 'px,' + (py + OY) + 'px,0)';
-    for (var i = 0; i < 3; i++) {
-      var a = ang + i * TAU / 3;
-      sat[i].style.transform = 'translate3d(' + (Math.cos(a) * rad).toFixed(2) + 'px,' + (Math.sin(a) * rad).toFixed(2) + 'px,0)';
+  function create() {
+    var canvas = document.createElement('canvas');
+    canvas.className = 'htrail';
+    canvas.setAttribute('aria-hidden', 'true');
+    var gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false });
+    if (!gl) return null;
+    gl.getExtension('OES_standard_derivatives');
+    var tp = program(gl, VS, TRAIL_FS), hp = program(gl, VS, HALF_FS);
+    if (!tp || !hp) return null;
+
+    var U = function (p, n) { return gl.getUniformLocation(p, n); };
+    var L = {
+      tPos: gl.getAttribLocation(tp, 'position'), tPrev: U(tp, 'uPrevTrail'), tMouse: U(tp, 'uMouse'), tDir: U(tp, 'uMouseDir'),
+      tVel: U(tp, 'uVelocity'), tDecay: U(tp, 'uDecay'), tBrush: U(tp, 'uBrushSize'), tAspect: U(tp, 'uAspect'), tReveal: U(tp, 'uReveal'),
+      hPos: gl.getAttribLocation(hp, 'position'), hTrail: U(hp, 'uTrailTexture'), hRes: U(hp, 'uResolution'),
+      hCell: U(hp, 'uCellSize'), hColor: U(hp, 'uColor'), hOpacity: U(hp, 'uOpacity')
+    };
+    var A = fbo(gl, 512, 512), B = fbo(gl, 512, 512);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, A.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.fb); gl.clear(gl.COLOR_BUFFER_BIT);
+    var quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    /* the trail is a 2D canvas colour read from the theme: canvas { color: var(--accent) } */
+    var rgb = [0.2, 0.88, 0.63];
+    var readColor = function () {
+      var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(getComputedStyle(canvas).color);
+      if (m) rgb = [m[1] / 255, m[2] / 255, m[3] / 255];
+    };
+
+    var w = 0, h = 0;
+    var mouseX = 0.5, mouseY = 0.5, prevX = 0.5, prevY = 0.5, dirX = 0, dirY = 1, velocity = 0;
+    var hovering = false, reveal = 0, brush = CFG.brushSize, opac = CFG.opacity;
+    var on = false, lastMove = 0, raf = 0, dead = false;
+
+    function resize() {
+      w = window.innerWidth; h = window.innerHeight;
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(w * d)); canvas.height = Math.max(1, Math.round(h * d));
     }
-    /* nothing left to animate: pause the loop until the next movement */
-    if (!moving && spd < 0.003 && Math.abs(rad - base) < 0.05 && Math.abs(rest - ang) < 0.01) raf = (cancelAnimationFrame(raf), 0);
-  };
-  var run = function () { if (!raf && active) { last = 0; raf = requestAnimationFrame(frame); } };
-  var halt = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
 
-  var setShown = function (v) {
-    if (v === shown || !el) return;
-    shown = v; el.classList.toggle('show', v);
-    if (v) run(); else halt();
-  };
+    function onMove(e) {
+      if (e.pointerType === 'touch') return;
+      var now = performance.now();
+      if (!on) { /* re-entering the window: start here, do not streak from the last position */
+        on = true;
+        mouseX = prevX = e.clientX / w; mouseY = prevY = 1 - e.clientY / h; velocity = 0;
+      } else {
+        prevX = mouseX; prevY = mouseY;
+        mouseX = e.clientX / w; mouseY = 1 - e.clientY / h;
+        var dx = (mouseX - prevX) * (w / h || 1), dy = mouseY - prevY, len = Math.sqrt(dx * dx + dy * dy);
+        velocity = Math.min(CFG.speedScale * len, 1);
+        if (len > 1e-4) { dirX = dx / len; dirY = dy / len; }
+      }
+      var t = document.elementFromPoint(e.clientX, e.clientY);
+      hovering = !!(t && t.closest && t.closest(CFG.hoverSelector));
+      lastMove = now;
+      run();
+    }
+    function onLeave() { on = false; }
 
-  var onMove = function (e) {
-    px = e.clientX; py = e.clientY; lastMove = performance.now();
-    if (!started) { started = true; lx = px; ly = py; }
-    run();
-    if (!shown && !native) setShown(true);
-  };
-  var onOver = function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    native = !!t.closest(FIELDS); /* editable fields keep the native I-beam */
-    hover = !native && !!t.closest(INTERACTIVE);
-    run();
-    setShown(!native && started);
-  };
-  var onOut = function (e) { if (!e.relatedTarget) setShown(false); };
-  var onLeave = function () { setShown(false); };
-  var onDown = function () { down = true; run(); };
-  var onUp = function () { down = false; run(); };
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      if (now - lastMove > SLEEP_MS) { sleep(); return; }
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      var stamping = on && now - lastMove < STAMP_MS;
+      reveal = lerp(reveal, 1, 0.04);
+      brush = lerp(brush, hovering ? CFG.hoverBrushSize : CFG.brushSize, 0.08);
+      opac = lerp(opac, hovering ? CFG.hoverOpacity : CFG.opacity, 0.08);
+      velocity *= 0.9;
 
-  /* Modal dialogs sit in the browser top layer, above any normal element, so the
-     cursor is a manual popover to join it, and is re-promoted when a dialog opens. */
-  var promote = function () {
-    if (!el || !el.showPopover) return;
-    try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (err) {}
-  };
+      gl.bindFramebuffer(gl.FRAMEBUFFER, B.fb);
+      gl.viewport(0, 0, 512, 512);
+      gl.useProgram(tp);
+      gl.enableVertexAttribArray(L.tPos); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(L.tPos, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.texture); gl.uniform1i(L.tPrev, 0);
+      gl.uniform2f(L.tMouse, mouseX, mouseY); gl.uniform2f(L.tDir, dirX, dirY);
+      gl.uniform1f(L.tVel, velocity); gl.uniform1f(L.tDecay, CFG.decay); gl.uniform1f(L.tBrush, brush);
+      gl.uniform1f(L.tAspect, w / h || 1); gl.uniform1f(L.tReveal, stamping ? reveal : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      var t = A; A = B; B = t;
 
-  var mo = null;
-  var enable = function () {
-    if (active) return;
-    active = true;
-    el = document.createElement('div');
-    el.className = 'cur'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<i class="cs"></i><i class="cs"></i><i class="cs"></i>';
-    sat = [el.children[0], el.children[1], el.children[2]];
-    if ('showPopover' in el) el.setAttribute('popover', 'manual');
-    document.body.appendChild(el);
-    promote();
-    document.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseover', onOver, { passive: true });
-    document.addEventListener('mouseout', onOut, { passive: true });
-    document.addEventListener('mousedown', onDown, { passive: true, capture: true });
-    document.addEventListener('mouseup', onUp, { passive: true, capture: true });
-    root.addEventListener('mouseleave', onLeave, { passive: true });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(hp);
+      gl.enableVertexAttribArray(L.hPos); gl.vertexAttribPointer(L.hPos, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.texture); gl.uniform1i(L.hTrail, 0);
+      gl.uniform2f(L.hRes, canvas.width, canvas.height); gl.uniform1f(L.hCell, CFG.cellSize);
+      gl.uniform3f(L.hColor, rgb[0], rgb[1], rgb[2]); gl.uniform1f(L.hOpacity, opac);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    function run() { if (!raf && !dead && !document.hidden) { readColor(); raf = requestAnimationFrame(tick); } }
+    function sleep() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    function onVis() { if (document.hidden) sleep(); }
+    function onLost(e) { e.preventDefault(); dead = true; sleep(); canvas.style.display = 'none'; }
+
+    /* modal dialogs live in the top layer; the canvas is a manual popover so it can join and be re-promoted above them */
+    function promote() {
+      if (!canvas.showPopover) return;
+      try { if (canvas.matches(':popover-open')) canvas.hidePopover(); canvas.showPopover(); } catch (err) {}
+    }
+    if ('showPopover' in canvas) canvas.setAttribute('popover', 'manual');
+    document.body.appendChild(canvas);
+    resize(); readColor(); promote();
+
+    var themeMo = new MutationObserver(function () { readColor(); });
+    themeMo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    var dlgMo = new MutationObserver(promote);
+    Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) { dlgMo.observe(d, { attributes: true, attributeFilter: ['open'] }); });
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('blur', onLeave);
-    mo = new MutationObserver(promote);
-    Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) { mo.observe(d, { attributes: true, attributeFilter: ['open'] }); });
-  };
-  var disable = function () {
-    if (!active) return;
-    active = false; halt();
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('mouseover', onOver);
-    document.removeEventListener('mouseout', onOut);
-    document.removeEventListener('mousedown', onDown, true);
-    document.removeEventListener('mouseup', onUp, true);
-    root.removeEventListener('mouseleave', onLeave);
-    window.removeEventListener('blur', onLeave);
-    if (mo) { mo.disconnect(); mo = null; }
-    if (el && el.parentNode) el.parentNode.removeChild(el);
-    el = sat = null; shown = native = hover = down = started = false;
-    rad = 9; spd = 0; vel = 0;
-  };
-  var sync = function () { if (mqPointer.matches && !mqMotion.matches) enable(); else disable(); };
+    root.addEventListener('mouseleave', onLeave, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
+    canvas.addEventListener('webglcontextlost', onLost);
 
+    return {
+      destroy: function () {
+        dead = true; sleep();
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('blur', onLeave);
+        root.removeEventListener('mouseleave', onLeave);
+        document.removeEventListener('visibilitychange', onVis);
+        canvas.removeEventListener('webglcontextlost', onLost);
+        themeMo.disconnect(); dlgMo.disconnect();
+        gl.deleteFramebuffer(A.fb); gl.deleteFramebuffer(B.fb); gl.deleteTexture(A.texture); gl.deleteTexture(B.texture);
+        gl.deleteBuffer(quad); gl.deleteProgram(tp); gl.deleteProgram(hp);
+        var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      }
+    };
+  }
+
+  function sync() {
+    var want = mqPointer.matches && !mqMotion.matches;
+    if (want && !inst) inst = create();
+    else if (!want && inst) { inst.destroy(); inst = null; }
+  }
   sync();
   var listen = function (mq) { if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync); };
   listen(mqPointer); listen(mqMotion);
-  addEventListener('pagehide', disable);
+  addEventListener('pagehide', function () { if (inst) { inst.destroy(); inst = null; } });
 })();
