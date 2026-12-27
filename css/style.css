@@ -202,9 +202,21 @@ p.body { margin-bottom: 1rem; }
 .jobs .kind { flex: none; align-self: flex-start; border: 1px solid var(--accent); color: var(--accent); padding: .25rem .6rem; white-space: nowrap; }
 .jobs .kind.ev { border-style: dashed; }
 .evt { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem clamp(1.5rem, 4vw, 3rem); }
-.evt h3 { align-self: start; margin-bottom: 0; }
-.evs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(1.5rem, 4vw, 3rem); border-top: 1px solid var(--light-line); }
-.evs li { padding: 1.2rem 0; border-bottom: 1px solid var(--light-line); }
+.evt-head { align-self: start; }
+.evt-head .tag { color: var(--accent-ink); }
+.evt .evt-head h3 { display: block; margin: 0; color: var(--light-ink); font: 700 clamp(2.2rem, 4.4vw, 3.6rem)/.95 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.evt-head p { max-width: 22rem; margin-top: 1.2rem; }
+.evt-head .count { display: block; margin-top: 1.6rem; color: var(--light-muted); }
+.evs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--light-line); }
+.evs li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); padding: 1.35rem 0; border-bottom: 1px solid var(--light-line); }
+.evs li.rv { transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+.evs li.rv.in { transform: none; }
+.evs li:nth-child(2) { transition-delay: .08s; } .evs li:nth-child(3) { transition-delay: .16s; } .evs li:nth-child(4) { transition-delay: .24s; } .evs li:nth-child(5) { transition-delay: .32s; }
+.evs .n { color: var(--accent-ink); padding-top: .25rem; transition: color .2s ease; }
+.evs li > div { transition: transform .25s ease; }
+.evs b { transition: color .2s ease; }
+.evs li:hover > div { transform: translateX(4px); }
+.evs li:hover b { color: var(--accent-ink); }
 .win { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: end; }
 .win { position: relative; }
 .view { position: static; background: none; border: 0; border-bottom: 1px solid var(--accent); color: var(--accent); padding: 0; margin-left: .6rem; cursor: pointer; white-space: nowrap; transition: color .2s ease; }
@@ -292,7 +304,6 @@ footer { margin-left: var(--side); padding: 1.4rem clamp(1.2rem, 4vw, 4rem) 6rem
   .row .kinds, .row .yr { display: none; }
   .peek { display: none; }
   .about, .steps, .split, .evt, .win { grid-template-columns: 1fr; }
-  .evs { grid-template-columns: 1fr; }
   .split .cat:first-child { padding-right: 0; }
   .jobs li { flex-direction: column-reverse; gap: .6rem; }
   .win { gap: 1rem; }
@@ -424,8 +435,7 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 
   /* events line up with the experience column above; showcase numeral a little smaller */
   .evt { grid-template-columns: 6fr 7fr; column-gap: clamp(2.5rem, 6vw, 5rem); }
-  .evt h3 { margin-top: 1.3rem; }
-  .win .num { font-size: clamp(5rem, 9vw, 8.5rem); }
+    .win .num { font-size: clamp(5rem, 9vw, 8.5rem); }
 
   /* contact and footer */
   .links { gap: 0 clamp(2rem, 3vw, 3rem); }
@@ -512,3 +522,4 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 .t-arduino { --m: url(/picture/tech/arduino.svg); }
 
 .evs .meta { display: block; margin-top: .6rem; color: var(--light-muted); }
+@media (prefers-reduced-motion: reduce) { .evs li.rv, .evs li > div { transition: none; transform: none; } .evs li:hover > div { transform: none; } }
