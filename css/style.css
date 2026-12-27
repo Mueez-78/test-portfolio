@@ -523,3 +523,13 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 
 .evs .meta { display: block; margin-top: .6rem; color: var(--light-muted); }
 @media (prefers-reduced-motion: reduce) { .evs li.rv, .evs li > div { transition: none; transform: none; } .evs li:hover > div { transform: none; } }
+
+/* particle figure: left column of Events, desktop only (mobile keeps no canvas at all) */
+.evt-fig { display: none; }
+@media (min-width: 62.01rem) {
+  .evt-fig { display: block; grid-column: 1; grid-row: 2; position: relative; min-height: 22rem; align-self: stretch; pointer-events: none; }
+  .evt > .evs { grid-column: 2; grid-row: 1 / span 2; }
+  .evt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; animation: figIn 1.2s .2s ease forwards; }
+}
+@keyframes figIn { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .evt-canvas { animation: none; opacity: 1; } }
