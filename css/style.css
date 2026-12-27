@@ -476,3 +476,40 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .head { display: block; }
   .head p { margin-top: 1.4rem; }
 }
+
+/* Technology marquee: two identical lists in one track, translated by exactly half */
+.stack .head h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
+.stack .head { margin-bottom: 1.8rem; }
+.marquee { overflow: hidden; border-block: 1px solid var(--line); padding-block: 1.5rem; }
+.marquee .track { display: flex; width: max-content; animation: marquee 40s linear infinite; will-change: transform; }
+.marquee ul { display: flex; flex: none; align-items: center; list-style: none; margin: 0; padding: 0 3rem 0 0; gap: 3rem; }
+.marquee li { display: flex; align-items: center; gap: .7rem; flex: none; color: var(--muted); opacity: .75; transition: color .2s ease, opacity .2s ease; }
+.marquee li i { display: block; width: 1.5rem; height: 1.5rem; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.marquee li span { font: 500 .78rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.marquee li:hover { color: var(--accent); opacity: 1; }
+.marquee:hover .track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+@media (max-width: 36rem) { .marquee .track { animation-duration: 34s; } .marquee ul { gap: 2.2rem; padding-right: 2.2rem; } .marquee li i { width: 1.25rem; height: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee .track { animation: none; width: auto; }
+  .marquee ul { flex-wrap: wrap; row-gap: 1.2rem; padding-right: 0; }
+  .marquee ul[aria-hidden="true"] { display: none; }
+}
+.t-javascript { --m: url(/picture/tech/javascript.svg); }
+.t-php { --m: url(/picture/tech/php.svg); }
+.t-python { --m: url(/picture/tech/python.svg); }
+.t-java { --m: url(/picture/tech/java.svg); }
+.t-cplusplus { --m: url(/picture/tech/cplusplus.svg); }
+.t-html5 { --m: url(/picture/tech/html5.svg); }
+.t-css3 { --m: url(/picture/tech/css3.svg); }
+.t-laravel { --m: url(/picture/tech/laravel.svg); }
+.t-flask { --m: url(/picture/tech/flask.svg); }
+.t-django { --m: url(/picture/tech/django.svg); }
+.t-tailwindcss { --m: url(/picture/tech/tailwindcss.svg); }
+.t-mysql { --m: url(/picture/tech/mysql.svg); }
+.t-git { --m: url(/picture/tech/git.svg); }
+.t-github { --m: url(/picture/tech/github.svg); }
+.t-linux { --m: url(/picture/tech/linux.svg); }
+.t-raspberrypi { --m: url(/picture/tech/raspberrypi.svg); }
+.t-espressif { --m: url(/picture/tech/espressif.svg); }
+.t-arduino { --m: url(/picture/tech/arduino.svg); }
