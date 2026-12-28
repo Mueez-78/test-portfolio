@@ -450,6 +450,18 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .rail h3 { font-size: clamp(1.7rem, 2.1vw, 2.5rem); min-height: 1.9em; }
 }
 
+/* Large desktop monitors (1440px and up; mobile and tablet never reach this query).
+   rem-based sizing follows a gentle fluid root size so the type, sidebar, rows and cards keep their proportions
+   on 1920 / 2560 / 3440 wide screens, and ultrawide content stops stretching past 112rem. The 100vw-based extra
+   gutter is shared by every section, the About bands and the footer so their edges stay aligned. */
+@media (min-width: 90.01rem) {
+  html { font-size: clamp(16px, calc(16px + (100vw - 1440px) * .0036), 22px); }
+  :root { --gxe: max(0px, calc((100vw - var(--side) - 112rem) / 2)); --gx: calc(clamp(1.2rem, 4vw, 4rem) + var(--gxe)); }
+  .pad, .hero, footer { padding-inline: var(--gx); }
+  .strip { padding-inline: var(--gxe); }
+  #about { --px: var(--gx); }
+}
+
 @media (min-width: 62.01rem) and (max-height: 42rem) {
   .side { padding-block: 1rem; }
   .side nav a { padding: .3rem 0; }
