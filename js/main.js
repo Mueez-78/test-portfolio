@@ -301,19 +301,14 @@
      the tab is hidden. */
   var tw = $('#typed');
   if (tw && !still) {
-    var WORDS = { dev: ['Cybersecurity', 'Software Development', 'IoT Engineering', 'Network Security'], cyber: ['Cybersecurity', 'Network Security', 'Web Application Security', 'Security Research'] };
-    var srw = $('.hero .type');
-    var SR = { dev: 'cybersecurity, software development, IoT engineering and network security.', cyber: 'cybersecurity, network security, web application security and security research.' };
-    var words = WORDS[root.getAttribute('data-theme') === 'cyber' ? 'cyber' : 'dev'];
+    var words = ['Building secure applications.', 'Exploring network security.', 'Engineering connected systems.', 'Learning offensive security.'];
     var wi = 0, ci = 0, del = false, tid = 0;
-    MODE.push(function (cyber) { words = WORDS[cyber ? 'cyber' : 'dev']; wi = 0; ci = 0; del = false; tw.textContent = ''; if (srw) srw.setAttribute('aria-label', SR[cyber ? 'cyber' : 'dev']); });
-    if (srw && root.getAttribute('data-theme') === 'cyber') srw.setAttribute('aria-label', SR.cyber);
     tw.textContent = '';
     var tick = function () {
       var w = words[wi], wait;
       if (!del) {
         ci++; tw.textContent = w.slice(0, ci);
-        if (ci === w.length) { del = true; wait = 1500; } else { wait = 75 + Math.random() * 25; }
+        if (ci === w.length) { del = true; wait = 1900; } else { wait = 75 + Math.random() * 25; }
       } else {
         ci--; tw.textContent = w.slice(0, ci);
         if (ci === 0) { del = false; wi = (wi + 1) % words.length; wait = 350; } else { wait = 40 + Math.random() * 15; }
