@@ -24,8 +24,8 @@
 
   /* the component's props, set for a quiet background trail (the reference demo is decay .965, brush .045, opacity 1, speed 38) */
   var CFG = {
-    cellSize: 10, decay: 0.94, brushSize: 0.03, hoverBrushSize: 0.012,
-    opacity: 0.68, hoverOpacity: 0.14, speedScale: 34.0,
+    cellSize: 10, decay: 0.94, brushSize: 0.038, hoverBrushSize: 0.012,
+    opacity: 0.8, hoverOpacity: 0.16, speedScale: 34.0,
     hoverSelector: 'a, button, [data-hover]'
   };
   var STAMP_MS = 180;  /* the pointer stamps only while it is actually moving */
