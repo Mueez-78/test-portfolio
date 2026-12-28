@@ -472,10 +472,19 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 }
 
 /* Halftone trail (js/cursor.js): one fixed, transparent, click-through canvas over the viewport,
-   behind the page: it paints above only the root background, so opaque panels and all text cover it. No masks.
+   behind the page content and above the panel backgrounds (see the layering block below). No masks.
    Colour follows the theme accent. Fine pointers only; the native cursor is untouched. */
 @media (hover: hover) and (pointer: fine) {
   .htrail { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; display: block; pointer-events: none; z-index: -1; color: var(--accent); }
+}
+
+/* Layering for the trail: the dark panels paint their background in a z-index -1 pseudo-element, which sits
+   before the (later, also -1) trail canvas in paint order, so trail > panel background, and text > trail. */
+@media (hover: hover) and (pointer: fine) {
+  #work, .strip, .rail article, .steps article { background: none; }
+  #work::before, .strip::before, .rail article::before, .steps article::before { content: ""; position: absolute; inset: 0; background: var(--panel); z-index: -1; pointer-events: none; transition: background .3s; }
+  .strip, .steps article { position: relative; }
+  .rail article:hover::before { background: var(--panel-2); }
 }
 
 /* Desktop section headers: the supporting line sits directly under the heading

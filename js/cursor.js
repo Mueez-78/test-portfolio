@@ -8,12 +8,13 @@
    host: no React, one full-viewport fixed overlay, window-level pointer tracking,
    colour from the theme accent, and the loop sleeps when nothing is moving.
 
-   TEXT-SAFE WITHOUT MASKS. The canvas sits behind the page (z-index -1, above only
-   the root background), so opaque panels, cards, the hero photo and the light
-   editorial bands cover it naturally and all text is painted in front of it. No
-   rectangle of the page is ever cut out of the trail. Text is protected by pointer
-   logic instead: while the pointer is over text, links, buttons, media, the logo
-   marquee or a light band, nothing new is stamped; existing marks just decay.
+   LAYERING, NOT MASKING. The canvas is a transparent layer behind the page content
+   (z-index -1, last in the DOM). The dark panels' backgrounds are painted by
+   z-index -1 pseudo-elements that come before it (see style.css), so the order is:
+   panel backgrounds, trail, then all in-flow content (text, buttons, images). The
+   trail follows the pointer everywhere, including across text; nothing is detected,
+   suppressed or cut out. Opaque light bands, the logo strip and the footer simply
+   have their own backgrounds above the canvas.
 
    The native pointer is never touched. The canvas has pointer-events:none, never
    calls preventDefault or stopPropagation, and exists only on fine-pointer devices
@@ -134,7 +135,7 @@
     var w = 0, h = 0;
     var mouseX = 0.5, mouseY = 0.5, prevX = 0.5, prevY = 0.5, dirX = 0, dirY = 1, velocity = 0;
     var hovering = false, reveal = 0, brush = CFG.brushSize, opac = CFG.opacity;
-    var on = false, lastMove = 0, raf = 0, dead = false, protectedHere = false;
+    var on = false, lastMove = 0, raf = 0, dead = false;
 
     function resize() {
       w = window.innerWidth; h = window.innerHeight;
@@ -157,19 +158,8 @@
       }
       var t = document.elementFromPoint(e.clientX, e.clientY);
       hovering = !!(t && t.closest && t.closest(CFG.hoverSelector));
-      protectedHere = isProtected(t);
       lastMove = now;
       run();
-    }
-    /* pointer-aware suppression: no stamping over readable or interactive content */
-    var TEXTY = 'h1, h2, h3, h4, h5, h6, p, li, dt, dd, label, figcaption, a, button, input, textarea, select, summary, img, svg, video, figure, nav, .btn, .mono, .tag, b, strong, small, dialog';
-    var OFF = '#stack, #contact';
-    function isProtected(t) {
-      if (!t || !t.closest) return false;
-      if (t.closest(OFF) || (t.closest('#about') && !t.closest('#about .band.dark'))) return true;
-      if (t.closest(TEXTY)) return true;
-      for (var n = t.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true; /* any element holding its own text */
-      return false;
     }
     function onLeave() { on = false; }
 
@@ -177,7 +167,7 @@
       raf = requestAnimationFrame(tick);
       if (now - lastMove > SLEEP_MS) { sleep(); return; }
       var d = Math.min(window.devicePixelRatio || 1, 2);
-      var stamping = on && now - lastMove < STAMP_MS && !protectedHere;
+      var stamping = on && now - lastMove < STAMP_MS;
       reveal = lerp(reveal, 1, 0.04);
       brush = lerp(brush, hovering ? CFG.hoverBrushSize : CFG.brushSize, 0.08);
       opac = lerp(opac, hovering ? CFG.hoverOpacity : CFG.opacity, 0.08);
