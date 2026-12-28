@@ -27,7 +27,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1rem; background: var(--bg); touch-action: manipulation; }
-body { touch-action: manipulation; margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+body { touch-action: manipulation; margin: 0; background: transparent; /* html paints --bg; a transparent body lets the trail canvas (z-index -1) show through */ color: var(--text); font: 400 1rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -66,7 +66,7 @@ section { position: relative; }
 
 /* hero */
 #top { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; border-bottom: 1px solid var(--line); background:
-  radial-gradient(60rem 30rem at 85% 10%, var(--glow), transparent 60%), var(--bg); }
+  radial-gradient(60rem 30rem at 85% 10%, var(--glow), transparent 60%); }
 .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; padding: 6rem clamp(1.2rem, 4vw, 4rem) 3rem; }
 .prompt { display: block; margin-bottom: 1.4rem; color: var(--muted); }
 .prompt::before { content: "~/"; color: var(--accent); }
@@ -472,10 +472,10 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 }
 
 /* Halftone trail (js/cursor.js): one fixed, transparent, click-through canvas over the viewport,
-   below the fixed side bar (30), peek preview (40) and modal/intro layers; JS masks it off text and light areas.
+   behind the page: it paints above only the root background, so opaque panels and all text cover it. No masks.
    Colour follows the theme accent. Fine pointers only; the native cursor is untouched. */
 @media (hover: hover) and (pointer: fine) {
-  .htrail { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; display: block; pointer-events: none; z-index: 20; color: var(--accent); }
+  .htrail { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; display: block; pointer-events: none; z-index: -1; color: var(--accent); }
 }
 
 /* Desktop section headers: the supporting line sits directly under the heading
@@ -487,7 +487,7 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
 }
 
 /* Technology marquee (standalone strip between Focus and Work): two identical lists in one track, translated by exactly half */
-.techstrip { padding: 0; } /* the strip runs edge to edge, so its dividers reach both screen edges */
+.techstrip { padding: 0; background: var(--bg); } /* the strip runs edge to edge, so its dividers reach both screen edges */
 .marquee { overflow: hidden; border-top: 1px solid var(--line); padding-block: 1.5rem; } /* the Work section edge is the lower divider */
 .marquee .track { display: flex; width: max-content; animation: marquee 40s linear infinite; will-change: transform; }
 .marquee ul { display: flex; flex: none; align-items: center; list-style: none; margin: 0; padding: 0 3rem 0 0; gap: 3rem; }
