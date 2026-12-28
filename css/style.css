@@ -411,7 +411,6 @@ h1.big .caret { height: .7em; width: .055em; margin-left: .06em; vertical-align:
   .row { grid-template-columns: 3.2rem minmax(0, 1fr) 10.5rem 7.5rem 2rem; }
   .row h3 { font-size: clamp(1.9rem, 3.4vw, 3.2rem); }
   .row .kinds { text-align: left; }
-  .note { margin-top: 1.4rem; }
 
   /* learning: same idea, wider description measure */
   .learn li { grid-template-columns: 3.2rem minmax(0, 1fr) 16rem 9rem; }
