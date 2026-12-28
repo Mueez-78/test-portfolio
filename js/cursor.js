@@ -23,8 +23,8 @@
 
   /* the component's props, set for a quiet background trail (the reference demo is decay .965, brush .045, opacity 1, speed 38) */
   var CFG = {
-    cellSize: 10, decay: 0.95, brushSize: 0.042, hoverBrushSize: 0.012,
-    opacity: 0.55, hoverOpacity: 0.12, speedScale: 34.0,
+    cellSize: 10, decay: 0.94, brushSize: 0.03, hoverBrushSize: 0.012,
+    opacity: 0.42, hoverOpacity: 0.12, speedScale: 34.0,
     hoverSelector: 'a, button, [data-hover]'
   };
   var STAMP_MS = 180;  /* the pointer stamps only while it is actually moving */
@@ -33,17 +33,18 @@
   var VS = 'attribute vec2 position; varying vec2 vUv; void main() { vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
   var TRAIL_FS = [
     'precision mediump float;',
-    'uniform sampler2D uPrevTrail; uniform vec2 uMouse; uniform vec2 uMouseDir; uniform float uVelocity; uniform float uDecay; uniform float uBrushSize; uniform float uAspect; uniform float uReveal;',
+    'uniform sampler2D uPrevTrail; uniform vec2 uMouse; uniform vec2 uMouseDir; uniform float uVelocity; uniform float uDecay; uniform float uBrushSize; uniform float uAspect; uniform float uReveal; uniform sampler2D uMask;',
     'varying vec2 vUv;',
     'void main() {',
-    '  float prev = texture2D(uPrevTrail, vUv).r * uDecay;',
+    '  float keep = 1.0 - texture2D(uMask, vUv).r;',
+    '  float prev = texture2D(uPrevTrail, vUv).r * uDecay * keep;',
     '  vec2 delta = vUv - uMouse; delta.x *= uAspect;',
     '  vec2 dir = length(uMouseDir) > 0.001 ? uMouseDir : vec2(0.0, 1.0);',
     '  float along = dot(delta, dir);',
     '  float perp = length(delta - along * dir);',
     '  float elongation = 1.0 + uVelocity * 2.0;',
     '  float blobDist = sqrt(along * along / elongation + perp * perp);',
-    '  float blob = exp(-blobDist * blobDist / (uBrushSize * uBrushSize)) * uReveal;',
+    '  float blob = exp(-blobDist * blobDist / (uBrushSize * uBrushSize)) * uReveal * keep;',
     '  gl_FragColor = vec4(min(prev + blob, 1.0), 0.0, 0.0, 1.0);',
     '}'
   ].join('\n');
@@ -114,7 +115,7 @@
     var U = function (p, n) { return gl.getUniformLocation(p, n); };
     var L = {
       tPos: gl.getAttribLocation(tp, 'position'), tPrev: U(tp, 'uPrevTrail'), tMouse: U(tp, 'uMouse'), tDir: U(tp, 'uMouseDir'),
-      tVel: U(tp, 'uVelocity'), tDecay: U(tp, 'uDecay'), tBrush: U(tp, 'uBrushSize'), tAspect: U(tp, 'uAspect'), tReveal: U(tp, 'uReveal'),
+      tVel: U(tp, 'uVelocity'), tDecay: U(tp, 'uDecay'), tBrush: U(tp, 'uBrushSize'), tAspect: U(tp, 'uAspect'), tReveal: U(tp, 'uReveal'), tMask: U(tp, 'uMask'),
       hPos: gl.getAttribLocation(hp, 'position'), hTrail: U(hp, 'uTrailTexture'), hRes: U(hp, 'uResolution'),
       hCell: U(hp, 'uCellSize'), hColor: U(hp, 'uColor'), hOpacity: U(hp, 'uOpacity'), hMask: U(hp, 'uMask')
     };
@@ -139,6 +140,8 @@
     var LIGHT = '#about, #contact, #stack';        /* light editorial bands, accent block, logo marquee: no trail */
     var DARK_IN = '#about .band.dark';              /* dark bands inside the light About section: allowed again */
     var HARD = 'a, button, input, textarea, select, summary, [role="button"], img, svg, video, picture, figure, nav, .btn';
+    /* whole content blocks, with a generous margin: headings, paragraphs, section headers, cards, rows, stats */
+    var BLOCKS = 'h1, h2, h3, h4, h5, h6, p, .head, .rail article, .steps article, .row, .learn li, .jobs li, .evs li, .facts, .strip, .filters, .win, .cats > div, dialog';
     var rects = { light: [], dark: [], hard: [], text: [] };
     var dirty = true, lastBuild = 0;
     var range = document.createRange();
@@ -150,7 +153,8 @@
       var sx = window.pageXOffset, sy = window.pageYOffset, out = { light: [], dark: [], hard: [], text: [] };
       Array.prototype.forEach.call(document.querySelectorAll(LIGHT), function (e) { docRect(e.getBoundingClientRect(), 0, 0, sx, sy, out.light); });
       Array.prototype.forEach.call(document.querySelectorAll(DARK_IN), function (e) { docRect(e.getBoundingClientRect(), 0, 0, sx, sy, out.dark); });
-      Array.prototype.forEach.call(document.querySelectorAll(HARD), function (e) { docRect(e.getBoundingClientRect(), 6, 6, sx, sy, out.hard); });
+      Array.prototype.forEach.call(document.querySelectorAll(HARD), function (e) { docRect(e.getBoundingClientRect(), 14, 14, sx, sy, out.hard); });
+      Array.prototype.forEach.call(document.querySelectorAll(BLOCKS), function (e) { docRect(e.getBoundingClientRect(), 22, 18, sx, sy, out.hard); });
       var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: function (n) {
           if (!/\S/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -163,7 +167,7 @@
       while ((n = tw.nextNode())) {
         range.selectNodeContents(n);
         var list = range.getClientRects();
-        for (var i = 0; i < list.length; i++) docRect(list[i], 8, 5, sx, sy, out.text);
+        for (var i = 0; i < list.length; i++) docRect(list[i], 28, 16, sx, sy, out.text);
       }
       rects = out; dirty = false; lastBuild = performance.now();
     }
@@ -245,7 +249,7 @@
       raf = requestAnimationFrame(tick);
       if (now - lastMove > SLEEP_MS) { sleep(); return; }
       var d = Math.min(window.devicePixelRatio || 1, 2);
-      if (dirty && now - lastBuild > 250) build();
+      if (dirty && now - lastBuild > 120) build();
       drawMask();
       var stamping = on && now - lastMove < STAMP_MS && !blockedAt(cx, cy);
       reveal = lerp(reveal, 1, 0.04);
@@ -257,6 +261,7 @@
       gl.viewport(0, 0, 512, 512);
       gl.useProgram(tp);
       gl.enableVertexAttribArray(L.tPos); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(L.tPos, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mTex); gl.uniform1i(L.tMask, 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.texture); gl.uniform1i(L.tPrev, 0);
       gl.uniform2f(L.tMouse, mouseX, mouseY); gl.uniform2f(L.tDir, dirX, dirY);
       gl.uniform1f(L.tVel, velocity); gl.uniform1f(L.tDecay, CFG.decay); gl.uniform1f(L.tBrush, brush);
@@ -291,6 +296,7 @@
     var layoutMo = new MutationObserver(function () { dirty = true; });
     layoutMo.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
     var markDirty = function () { dirty = true; };
+    document.addEventListener('transitionend', markDirty, true); document.addEventListener('animationend', markDirty, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(markDirty);
     window.addEventListener('load', markDirty);
 
@@ -310,7 +316,7 @@
         root.removeEventListener('mouseleave', onLeave);
         document.removeEventListener('visibilitychange', onVis);
         canvas.removeEventListener('webglcontextlost', onLost);
-        themeMo.disconnect(); layoutMo.disconnect(); window.removeEventListener('load', markDirty); gl.deleteTexture(mTex);
+        themeMo.disconnect(); layoutMo.disconnect(); window.removeEventListener('load', markDirty); document.removeEventListener('transitionend', markDirty, true); document.removeEventListener('animationend', markDirty, true); gl.deleteTexture(mTex);
         gl.deleteFramebuffer(A.fb); gl.deleteFramebuffer(B.fb); gl.deleteTexture(A.texture); gl.deleteTexture(B.texture);
         gl.deleteBuffer(quad); gl.deleteProgram(tp); gl.deleteProgram(hp);
         var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
